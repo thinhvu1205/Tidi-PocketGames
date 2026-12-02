@@ -12,7 +12,7 @@ public class DataSender
         LIST_MAIL = "api/v1/mail/my", READ_MAIL = "api/v1/mail/read", CLAIM_MAIL = "api/v1/mail/claim", DELETE_MAIL = "api/v1/mail/delete",
         GOOGLE_LOGIN = "api/v1/auth/google/login", LINK_GOOGLE_ACCOUNT = "api/v1/auth/link-google", CLAIM_DEPOSIT = "api/v1/deposit/claim",
         WITHDRAW_HISTORY = "api/v1/withdraw/mine", WITHDRAW = "api/v1/withdraw", ATTRIBUTES = "api/v1/tracking/attributes", INSTALL = "/api/v1/tracking/install",
-        TRACKING_EVENT = "/api/v1/tracking/events";
+        TRACKING_EVENT = "/api/v1/tracking/events", LIVE_CHAT_SETTINGS = "/api/v1/settings/live-chat", LIBREDESK_TOKEN = "/api/v1/user/me/libredesk-token";
     #endregion
 
     public static void QuickPlay() { UIManager.INSTANCE.ShowLoading(); _SendPOST(QUICK_PLAY, "", new() { ["id"] = SystemInfo.deviceUniqueIdentifier }); }
@@ -34,6 +34,8 @@ public class DataSender
         => _SendGET(WITHDRAW_HISTORY, "", new() { ["page"] = 1, ["pageSize"] = 100, ["status"] = (int)WITHDRAW_STATUS.UNSPECIFIED });
     public static void Withdraw(long _amount, string _account, string _channel)
         => _SendPOST(WITHDRAW, "", new() { ["amount"] = _amount, ["receiver"] = _account, ["channel"] = _channel });
+    public static void GetLiveChatSettings() => _SendGET(LIVE_CHAT_SETTINGS, "");
+    public static void GetLibredeskToken() => _SendPOST(LIBREDESK_TOKEN, "", new());
     public static void SendInstall()
     {
         if (PlayerPrefs.GetInt(Database.STORED_IS_INSTALL_SENT, 0) == 1) return; // already sent

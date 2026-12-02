@@ -118,6 +118,7 @@ public class NetworkManager : MonoBehaviour
                     DataSender.GetProfile();
                     GtmTracker.SendCompleteRegistration();
                     DataSender.SendLoginAttributes();
+                    DataSender.GetLibredeskToken();
                     UIManager.INSTANCE.HideLoading();
                     break;
                 }
@@ -133,6 +134,7 @@ public class NetworkManager : MonoBehaviour
             case DataSender.SETTINGS:
                 {
                     JSONNode dataJN = JSON.Parse(_data);
+                    Database.DB.IsShowShop = dataJN["showShop"].AsBool;
                     JO depositJO = dataJN["depositChannels"].AsObject, withdrawJO = dataJN["withdrawChannels"].AsObject,
                         socialLinksJO = dataJN["socialLinks"].AsObject, supportLinksJO = dataJN["supportLinks"].AsObject;
                     // vip
@@ -171,6 +173,12 @@ public class NetworkManager : MonoBehaviour
                     Database.DB.SocialTelegram = socialLinksJO["telegram"].Value;
                     Database.DB.SupportMessenger = supportLinksJO["facebook"].Value;
                     Database.DB.SupportTelegram = supportLinksJO["telegram"].Value;
+
+                    // google IAP
+                    JSONArray googleIapJA = dataJN["iapShopPackages"].AsArray;
+                    Database.DB.DataGIAPs.Clear();
+                    foreach (JSONNode aIAP in googleIapJA)
+                        Database.DB.DataGIAPs.Add(new(aIAP["id"].Value, aIAP["priceCents"].AsLong, aIAP["creditAmount"].AsLong, aIAP["googleProductId"].Value));
                     break;
                 }
             case DataSender.PROFILE:
@@ -190,6 +198,19 @@ public class NetworkManager : MonoBehaviour
             case DataSender.INSTALL:
                 {
                     PlayerPrefs.SetInt(Database.STORED_IS_INSTALL_SENT, 1);
+                    break;
+                }
+            case DataSender.LIBREDESK_TOKEN:
+                {
+                    Database.DB.LiveChatToken = JSON.Parse(_data)["token"].Value;
+                    break;
+                }
+            case DataSender.LIVE_CHAT_SETTINGS:
+                {
+                    JSONNode dataJN = JSON.Parse(_data);
+                    Database.DB.IsHaveLiveChat = dataJN["liveChatEnabled"].AsBool;
+                    Database.DB.LiveChatUrl = dataJN["liveChatUrl"].Value;
+                    Database.DB.LiveChatInboxId = dataJN["liveChatInboxId"].Value;
                     break;
                 }
         }

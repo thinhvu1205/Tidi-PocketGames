@@ -54,6 +54,7 @@ public class PopupAccount : BasePopup
         PlayerPrefs.SetString(Database.USERNAME, "");
         PlayerPrefs.SetString(Database.PASSWORD, "");
         Database.DB.PlayToken = "";
+        Database.DB.LiveChatToken = "";
         UIManager.DoClickBase();
         UIManager.INSTANCE.LoadScene(Database.MAIN_SCENE);
     }
@@ -85,6 +86,7 @@ public class PopupAccount : BasePopup
         m_AssetTMPUGUI.SetText(Database.DB.Asset + Database.DB.Currency);
         if (Database.DB.IsOfficial) m_UpgradeAccountIOO.TurnOff();
         else m_UpgradeAccountIOO.TurnOn();
+        m_WithdrawTf.gameObject.SetActive(Database.DB.IsShowShop);
     }
 
     private void Start()

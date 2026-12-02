@@ -16,10 +16,7 @@ public class Database
     private static Database _MainDB;
     private Database() { }
     public enum LOGIN_TYPE { NONE = -1, NORMAL = 0, PLAYNOW = 1, FACEBOOK = 2, FACEBOOK_INSTANT = 3, APPLE_ID = 4, REG_ACC = 5 }
-    public enum WITHDRAW_STATUS
-    {
-        UNSPECIFIED = 0, PENDING = 1, REJECTED = 2, APPROVED = 3, PROCESSING = 4, COMPLETED = 5, FAILED = 6, REFUNDED = 7, CANCELLED = 8, UNCONFIRMED = 9
-    }
+    public enum WITHDRAW_STATUS { UNSPECIFIED = 0, PENDING = 1, REJECTED = 2, APPROVED = 3, PROCESSING = 4, COMPLETED = 5, FAILED = 6, REFUNDED = 7, CANCELLED = 8, UNCONFIRMED = 9 }
 #if UNITY_ANDROID
     public const string PLATFORM = "PLATFORM_ANDROID";
 #elif UNITY_IOS
@@ -36,11 +33,13 @@ public class Database
     public List<VipInfo> VipVIs = new();
     public List<PaymentChannel> DepositPCs = new(), WithdrawPCs = new();
     public List<HistoryWithdrawInfo> WithdrawHWIs = new();
+    public List<GoogleIAP> DataGIAPs = new();
     public LOGIN_TYPE LoginType = LOGIN_TYPE.NORMAL;
-    public string PlayToken = "", Username, UserId, Currency, SocialTelegram, SocialMessenger, SupportTelegram, SupportMessenger;
+    public string PlayToken = "", Username, UserId, Currency, SocialTelegram, SocialMessenger, SupportTelegram, SupportMessenger,
+        LiveChatUrl, LiveChatInboxId, LiveChatToken = "";
     public double Asset, TotalDeposit, TotalBet, RequiredBet;
     public int VipLevel;
-    public bool IsMusic, IsSound, IsOfficial;
+    public bool IsMusic, IsSound, IsOfficial, IsShowShop, IsHaveLiveChat;
     private readonly SemaphoreSlim _GateSS = new(6, 6);
 
     public async UniTask DownloadAndCacheGameIcons(GameInfo _aGI, CancellationToken _aCT = default, Action _onCompleteCb = null)
@@ -146,4 +145,10 @@ public class PaymentChannel
 public class DepositAccount
 {
     public string AccountName, AccountNumber;
+}
+public class GoogleIAP
+{
+    public string ID, ProductId;
+    public long Price, Amount;
+    public GoogleIAP(string _id, long _price, long _amount, string _productId) { ID = _id; Price = _price; Amount = _amount; ProductId = _productId; }
 }

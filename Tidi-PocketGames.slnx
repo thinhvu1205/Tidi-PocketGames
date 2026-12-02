@@ -9,6 +9,7 @@
   <Project Path="gpm_manager.csproj" />
   <Project Path="spine-unity.csproj" />
   <Project Path="gpm_communicator.csproj" />
+  <Project Path="AssetUsageDetector.Editor.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
   <Project Path="UniTask.Addressables.csproj" />
   <Project Path="Assembly-CSharp-firstpass.csproj" />

@@ -9,8 +9,8 @@ using UnityEngine;
 public class LobbyPanel : GameListener
 {
     [SerializeField] private List<GamesTab> m_TabGTs;
-    [SerializeField] private GameObject m_PanelLoggedin, m_PanelUnloggedin, m_ContentTop, m_ContentMiddle;
-    [SerializeField] private Transform m_BannersDataTf, m_PanelCashFlowsTf;
+    [SerializeField] private GameObject m_PanelLoggedin, m_PanelUnloggedin, m_ContentTop, m_ContentMiddle, m_Logo;
+    [SerializeField] private Transform m_BannersDataTf, m_ButtonWithdrawTf;
     [SerializeField] private List<ItemOnOff> m_FooterIOOs;
     [SerializeField] private PopupLogin m_LoginPanelPL;
     [SerializeField] private TextMeshProUGUI m_AssetTMPUGUI, m_UsernameTMPUGUI, m_CountUnreadMailsTMPUGUI;
@@ -57,13 +57,15 @@ public class LobbyPanel : GameListener
             UIManager.AnnounceSignInRequired();
             return;
         }
+        Transform panelCashFlowsTf = m_ButtonWithdrawTf.parent;
         if (m_FooterIOOs[2].IsTurnOn())
-            m_PanelCashFlowsTf.DOScale(Vector3.zero, .2f).SetEase(Ease.InBack).OnComplete(() => UIManager.UnselectOnOffItems(m_FooterIOOs));
+            panelCashFlowsTf.DOScale(Vector3.zero, .2f).SetEase(Ease.InBack).OnComplete(() => UIManager.UnselectOnOffItems(m_FooterIOOs));
         else
         {
-            m_PanelCashFlowsTf.localScale = Vector3.zero;
+            m_ButtonWithdrawTf.gameObject.SetActive(Database.DB.IsShowShop);
+            panelCashFlowsTf.localScale = Vector3.zero;
             UIManager.SelectAnOnOffItem(m_FooterIOOs, m_FooterIOOs[2]);
-            m_PanelCashFlowsTf.DOScale(Vector3.one, .2f).SetEase(Ease.OutBack);
+            panelCashFlowsTf.DOScale(Vector3.one, .2f).SetEase(Ease.OutBack);
         }
     }
     public void DoClickMail()
@@ -242,8 +244,7 @@ public class LobbyPanel : GameListener
                 GpmWebView.ExecuteJavaScript(_WEBVIEW_CLOSE_BUTTON_JS);
                 break;
             case GpmWebViewCallback.CallbackType.Scheme:
-                if (string.IsNullOrEmpty(data) == false && data.StartsWith(_WEBVIEW_CLOSE_SCHEME))
-                    GpmWebView.Close();
+                if (!string.IsNullOrEmpty(data) && data.StartsWith(_WEBVIEW_CLOSE_SCHEME)) GpmWebView.Close();
                 break;
         }
     }
@@ -254,6 +255,7 @@ public class LobbyPanel : GameListener
         foreach (ItemOnOff aIOO in m_FooterIOOs) aIOO.transform.DOScale(Vector3.one, .7f).SetEase(Ease.OutBack);
         StartCoroutine(initBanners());
         StartCoroutine(sendUpdateMailsNoti());
+        StartCoroutine(sendGetLiveChatSettings());
         m_CountUnreadMailsTMPUGUI.transform.parent.DOScale(new Vector3(1.2f, 1.2f, 1.2f), .3f).SetLoops(-1, LoopType.Yoyo);
 
         IEnumerator initBanners()
@@ -275,6 +277,14 @@ public class LobbyPanel : GameListener
                 yield return _UnreadMailsNotiWFS;
             }
         }
+        IEnumerator sendGetLiveChatSettings()
+        {
+            while (string.IsNullOrEmpty(Database.DB.LiveChatUrl) || string.IsNullOrEmpty(Database.DB.LiveChatInboxId))
+            {
+                DataSender.GetLiveChatSettings();
+                yield return _UnreadMailsNotiWFS;
+            }
+        }
     }
     private void OnEnable()
     {
@@ -289,6 +299,7 @@ public class LobbyPanel : GameListener
     protected override void Awake()
     {
         base.Awake();
+        m_Logo.transform.DOScale(1.2f, 1).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutQuad);
         m_AssetTMPUGUI.GetComponent<Hyperlink>().Init(Camera.main, () =>
             {
                 DataSender.GetProfile();

@@ -3,6 +3,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine.SceneManagement;
+using Gpm.WebView;
 
 public class UIManager : MonoBehaviour
 {
@@ -11,6 +12,8 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject m_Loading;
     [SerializeField] private Transform _ParentPopupsTf;
     private float _TimeShowLoading = 0;
+    private const string _SUPPORT_CLOSE_SCHEME = "uniwebview";
+    private bool _IsSupportSessionSent;
 
     public static void DoClickBase(Transform _targetTf = null)
     {
@@ -66,7 +69,12 @@ public class UIManager : MonoBehaviour
     public void OpenPopupWithdraw(Action _onCloseCb = null) => _InstantiatePopup(Database.PU_WITHDRAW, _onCloseCb);
     public void OpenPopupUpgradeAccount(Action _onCloseCb = null) => _InstantiatePopup(Database.PU_UPGRADE_ACCOUNT, _onCloseCb);
     public void OpenPopupVip(Action _onCloseCb = null) => _InstantiatePopup(Database.PU_VIP, _onCloseCb);
-    public void OpenPopupSupport(Action _onCloseCb = null) => _InstantiatePopup(Database.PU_SUPPORT, _onCloseCb);
+    public void OpenPopupSupport(Action _onCloseCb = null)
+    {
+        // _InstantiatePopup(Database.PU_SUPPORT, _onCloseCb);
+        if (!Database.DB.IsHaveLiveChat) return;
+        _ShowSupportWebView();
+    }
     public void OpenPopupAccount(Action _onCloseCb = null) => _InstantiatePopup(Database.PU_ACCOUNT, _onCloseCb);
     public void OpenPopupBanner(Action _onCloseCb = null) => _InstantiatePopup(Database.PU_BANNER, _onCloseCb);
     public void OpenPopupRuleCashFlow(bool _isDeposit, Action _onCloseCb = null)
@@ -83,6 +91,60 @@ public class UIManager : MonoBehaviour
         BasePopup aBP = BundleHandler.Instantiate(BundleHandler.LoadGameObject(_path), GetParentPopup()).GetComponent<BasePopup>();
         aBP.SetOnCloseCb(_onCloseCb);
         return aBP;
+    }
+    private void _ShowSupportWebView()
+    {
+        string baseUrl = Database.DB.LiveChatUrl, inboxId = Database.DB.LiveChatInboxId;
+        if (string.IsNullOrEmpty(baseUrl) || string.IsNullOrEmpty(inboxId)) return;
+        baseUrl = baseUrl.TrimEnd('/');
+        _IsSupportSessionSent = false;
+        // ShowHtmlString loads as about:blank, so widget.js cannot call the chat API. Open the widget page on its own origin.
+        GpmWebView.ShowUrl(baseUrl + "/widget?inbox_id=" + Uri.EscapeDataString(inboxId),
+            new GpmWebViewRequest.Configuration()
+            {
+                style = GpmWebViewStyle.FULLSCREEN,
+                orientation = GpmOrientation.PORTRAIT,
+                isClearCookie = true,
+                isClearCache = true,
+                isNavigationBarVisible = true,
+                isCloseButtonVisible = true,
+                margins = new GpmWebViewRequest.Margins
+                {
+                    hasValue = true,
+                    left = 0,
+                    top = 0,
+                    right = 0,
+                    bottom = 0
+                },
+                supportMultipleWindows = true,
+#if UNITY_IOS
+                contentMode = GpmWebViewContentMode.MOBILE,
+                isMaskViewVisible = true,
+#endif
+            },
+            _OnSupportWebViewCallback,
+            new() { _SUPPORT_CLOSE_SCHEME });
+    }
+    private void _OnSupportWebViewCallback(GpmWebViewCallback.CallbackType _callbackType, string _data, GpmWebViewError _error)
+    {
+        if (_callbackType == GpmWebViewCallback.CallbackType.PageLoad)
+        {
+            if (_IsSupportSessionSent) return;
+            _IsSupportSessionSent = true;
+            GpmWebView.ExecuteJavaScript(_SupportStartScript());
+            return;
+        }
+        if (_callbackType == GpmWebViewCallback.CallbackType.Scheme && !string.IsNullOrEmpty(_data) && _data.StartsWith(_SUPPORT_CLOSE_SCHEME))
+            GpmWebView.Close();
+    }
+    private string _SupportStartScript()
+    {
+        string token = Database.DB.LiveChatToken ?? "";
+        token = token.Replace("\\", "\\\\").Replace("'", "\\'");
+        string message = string.IsNullOrEmpty(token)
+            ? "{type:'SESSION_DATA',sessionToken:'',visitorToken:''}"
+            : "{type:'SET_JWT_TOKEN',jwt:'" + token + "',visitorToken:''}";
+        return "setTimeout(function(){window.postMessage(" + message + ",'*');},400);";
     }
 
     private void Update()
