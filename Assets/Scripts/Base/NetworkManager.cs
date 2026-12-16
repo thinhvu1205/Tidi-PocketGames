@@ -1,8 +1,14 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Text;
 using System.Threading.Tasks;
-using Google;
+using AppleAuth;
+using AppleAuth.Enums;
+using AppleAuth.Extensions;
+using AppleAuth.Interfaces;
+using AppleAuth.Native;
+// using Google;
 using SimpleJSON;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -14,6 +20,10 @@ public class NetworkManager : MonoBehaviour
     [HideInInspector] public bool UserLogout;
     private List<GameListener> _DataGLs = new();
     private bool _IsGoogleSignInInitialized;
+    private IAppleAuthManager _AppleAuthManager;
+    private bool _IsAppleLoginFlow = true;
+    private Action<bool, string> _OnAppleIapRedeemCallback;
+    private readonly HashSet<string> _DebugApiNames = new();
     public int CountTryInstallSent;
 
     public void AddListener(GameListener _aGL) => _DataGLs.Add(_aGL);
@@ -69,47 +79,142 @@ public class NetworkManager : MonoBehaviour
     }
     public void LogInOrLinkGoogle(bool _isLogin = true)
     {
-        if (!_IsGoogleSignInInitialized)
+        // if (!_IsGoogleSignInInitialized)
+        // {
+        //     GoogleSignIn.Configuration = new()
+        //     {
+        //         WebClientId = "344434163197-ci754vjla6kta2c540qk3lfhsnnti42o.apps.googleusercontent.com", // Web application type
+        //         RequestIdToken = true, // WebClientId MUST be Web application type in Google Console, this does not work with other types
+        //         UseGameSignIn = false,
+        //         ForceTokenRefresh = true
+        //     };
+        //     _IsGoogleSignInInitialized = true;
+        // }
+        // GoogleSignIn.DefaultInstance.SignIn().ContinueWith(aGSIU =>
+        // {
+        //     if (aGSIU.IsFaulted)
+        //     {
+        //         foreach (Exception aE in aGSIU.Exception.InnerExceptions)
+        //         {
+        //             if (aE is GoogleSignIn.SignInException aSIE) Debug.LogError("|   ) )=3 Google Sign-In error: Status: " + aSIE.Status + " | Message: " + aSIE.Message);
+        //             else Debug.LogError("|   ) )=3 Google Sign-In unknown error: " + aE.GetType().Name + " | Message: " + aE.Message);
+        //         }
+        //     }
+        //     else if (aGSIU.IsCanceled) Debug.LogError("|   ) )=3 Google Sign-In was canceled");
+        //     else
+        //     {
+        //         string googleToken = aGSIU.Result.IdToken;
+        //         if (_isLogin) DataSender.LoginWithGoogle(googleToken);
+        //         else DataSender.LinkGoogleAccount(googleToken);
+        //     }
+        // }, TaskScheduler.FromCurrentSynchronizationContext());
+    }
+    public void LogInOrLinkApple(bool _isLogin = true)
+    {
+        if (!AppleAuthManager.IsCurrentPlatformSupported)
         {
-            GoogleSignIn.Configuration = new()
-            {
-                WebClientId = "344434163197-ci754vjla6kta2c540qk3lfhsnnti42o.apps.googleusercontent.com", // Web application type
-                RequestIdToken = true, // WebClientId MUST be Web application type in Google Console, this does not work with other types
-                UseGameSignIn = false,
-                ForceTokenRefresh = true
-            };
-            _IsGoogleSignInInitialized = true;
+            Debug.LogWarning("|   ) )=3 Apple Sign-In is not supported on this platform");
+            UIManager.Announce("Apple Sign-In is not supported on this device!");
+            return;
         }
-        GoogleSignIn.DefaultInstance.SignIn().ContinueWith(aGSIU =>
+        _IsAppleLoginFlow = _isLogin;
+        Debug.Log("|   ) )=3 [APPLE_LOGIN] Step 1: Requesting nonce from server...");
+        DataSender.GetAppleNonce();
+    }
+    private void _SignInWithAppleNative(string _nonce)
+    {
+        if (_AppleAuthManager == null)
         {
-            if (aGSIU.IsFaulted)
+            PayloadDeserializer deserializer = new();
+            _AppleAuthManager = new AppleAuthManager(deserializer);
+        }
+        Debug.Log("|   ) )=3 [APPLE_LOGIN] Step 2: Native Apple Sign-In with nonce: " + _nonce);
+        AppleAuthLoginArgs loginArgs = new(LoginOptions.IncludeEmail | LoginOptions.IncludeFullName, string.IsNullOrEmpty(_nonce) ? null : _nonce);
+        _AppleAuthManager.LoginWithAppleId(
+            loginArgs,
+            credential =>
             {
-                foreach (Exception aE in aGSIU.Exception.InnerExceptions)
+                IAppleIDCredential appleIdCredential = credential as IAppleIDCredential;
+                if (appleIdCredential == null || appleIdCredential.IdentityToken == null || appleIdCredential.IdentityToken.Length == 0)
                 {
-                    if (aE is GoogleSignIn.SignInException aSIE) Debug.LogError("|   ) )=3 Google Sign-In error: Status: " + aSIE.Status + " | Message: " + aSIE.Message);
-                    else Debug.LogError("|   ) )=3 Google Sign-In unknown error: " + aE.GetType().Name + " | Message: " + aE.Message);
+                    Debug.LogError("|   ) )=3 [APPLE_LOGIN] error: IdentityToken is null or empty");
+                    return;
                 }
-            }
-            else if (aGSIU.IsCanceled) Debug.LogError("|   ) )=3 Google Sign-In was canceled");
-            else
+                string appleToken = Encoding.UTF8.GetString(appleIdCredential.IdentityToken, 0, appleIdCredential.IdentityToken.Length);
+                string fullName = "";
+                if (appleIdCredential.FullName != null)
+                {
+                    fullName = ((appleIdCredential.FullName.GivenName ?? "") + " " + (appleIdCredential.FullName.FamilyName ?? "")).Trim();
+                }
+                Debug.Log("|   ) )=3 [APPLE_LOGIN] Step 3: Got IdentityToken (len=" + appleToken.Length + ", name=" + fullName + "), sending to server...");
+                if (_IsAppleLoginFlow) DataSender.LoginWithApple(appleToken, fullName);
+                else DataSender.LinkAppleAccount(appleToken);
+            },
+            error =>
             {
-                string googleToken = aGSIU.Result.IdToken;
-                if (_isLogin) DataSender.LoginWithGoogle(googleToken);
-                else DataSender.LinkGoogleAccount(googleToken);
-            }
-        }, TaskScheduler.FromCurrentSynchronizationContext());
+                AuthorizationErrorCode authorizationErrorCode = error.GetAuthorizationErrorCode();
+                Debug.LogError("|   ) )=3 [APPLE_LOGIN] native error: Code: " + authorizationErrorCode + " | Message: " + error.LocalizedDescription);
+            });
+    }
+#if UNITY_EDITOR
+    // Debug only (Editor): call Apple APIs with dummy data to read the server's response/error format.
+    // Usage: enter Play mode, then right-click NetworkManager component header -> Debug/Apple API - Log Format
+    // Responses are only logged with the tag [APPLE_DEBUG] and do NOT touch login state, loading UI or IAP.
+    [ContextMenu("Debug/Apple API - Log Format")]
+    public void DebugAppleApiFormat()
+    {
+        Debug.Log("|   ) )=3 [APPLE_DEBUG] Start calling Apple APIs with dummy data...");
+        _DebugApiNames.Add(DataSender.APPLE_NONCE);
+        _DebugApiNames.Add(DataSender.APPLE_LOGIN);
+        _DebugApiNames.Add(DataSender.APPLE_IAP_REDEEM);
+        SendPOST(DataSender.APPLE_NONCE, "", new());
+        SendPOST(DataSender.APPLE_LOGIN, "", new() { ["token"] = "debug_token" });
+        SendPOST(DataSender.APPLE_IAP_REDEEM, "", new() { ["receipt"] = "debug_receipt" });
+    }
+#endif
+
+    public void RedeemAppleIap(string _receipt, Action<bool, string> _onResult)
+    {
+        _OnAppleIapRedeemCallback = _onResult;
+        Debug.Log("|   ) )=3 [APPLE_IAP_REDEEM] Sending receipt to server (len=" + (_receipt != null ? _receipt.Length : 0) + ")");
+        DataSender.RedeemAppleIap(_receipt);
     }
 
     private void _HandleReceivedData(string _apiName, string _data)
     {
+        if (_DebugApiNames.Remove(_apiName))
+        {
+            Debug.Log("|   ) )=3 [APPLE_DEBUG] " + _apiName + " SUCCESS response: " + _data);
+            return;
+        }
         Debug.Log("|   ) )=3 " + _apiName + " | " + _data);
         switch (_apiName)
         {
+            case DataSender.APPLE_NONCE:
+                {
+                    Debug.Log("|   ) )=3 [APPLE_NONCE] response: " + _data);
+                    UIManager.INSTANCE.HideLoading();
+                    string nonce = JSON.Parse(_data)["nonce"].Value;
+                    _SignInWithAppleNative(nonce);
+                    break;
+                }
+            case DataSender.APPLE_IAP_REDEEM:
+                {
+                    Debug.Log("|   ) )=3 [APPLE_IAP_REDEEM] success response: " + _data);
+                    UIManager.INSTANCE.HideLoading();
+                    DataSender.GetProfile();
+                    Action<bool, string> cb = _OnAppleIapRedeemCallback;
+                    _OnAppleIapRedeemCallback = null;
+                    cb?.Invoke(true, _data);
+                    break;
+                }
             case DataSender.LOGIN:
             case DataSender.REGISTER:
             case DataSender.QUICK_PLAY:
             case DataSender.GOOGLE_LOGIN:
             case DataSender.LINK_GOOGLE_ACCOUNT:
+            case DataSender.APPLE_LOGIN:
+            case DataSender.LINK_APPLE_ACCOUNT:
                 {
                     Database.DB.PlayToken = JSON.Parse(_data)["token"].Value;
                     Database.DB.LoginType = Database.LOGIN_TYPE.NORMAL;
@@ -178,6 +283,10 @@ public class NetworkManager : MonoBehaviour
                     Database.DB.DataGIAPs.Clear();
                     foreach (JSONNode aIAP in googleIapJA)
                         Database.DB.DataGIAPs.Add(new(aIAP["id"].Value, aIAP["priceCents"].AsLong, aIAP["creditAmount"].AsLong, aIAP["googleProductId"].Value));
+                    for (int i = 0; i < Database.DB.DataGIAPs.Count; i++)
+                    {
+                        Debug.Log("|   ) )=3 Google IAP " + i + " | ID: " + Database.DB.DataGIAPs[i].ID + " | Price: " + Database.DB.DataGIAPs[i].Price + " | Amount: " + Database.DB.DataGIAPs[i].Amount + " | ProductId: " + Database.DB.DataGIAPs[i].ProductId);
+                    }
                     break;
                 }
             case DataSender.PROFILE:
@@ -218,15 +327,37 @@ public class NetworkManager : MonoBehaviour
     private void _HandleError(string _apiName, UnityWebRequest _aUWR)
     {
         string bodyError = _aUWR.downloadHandler != null ? _aUWR.downloadHandler.text : "";
+        if (_DebugApiNames.Remove(_apiName))
+        {
+            Debug.Log("|   ) )=3 [APPLE_DEBUG] " + _apiName + " FAILED | code: " + _aUWR.responseCode + " | error: " + _aUWR.error + " | body: " + bodyError);
+            return;
+        }
         Debug.LogError("|   ) )=3 " + _apiName + " | result: " + _aUWR.result + " | code: " + _aUWR.responseCode + " | error: " + _aUWR.error + " | details: " + bodyError);
         switch (_apiName)
         {
+            case DataSender.APPLE_NONCE:
+                {
+                    Debug.LogError("|   ) )=3 [APPLE_NONCE] error body: " + bodyError);
+                    UIManager.INSTANCE.HideLoading();
+                    break;
+                }
+            case DataSender.APPLE_IAP_REDEEM:
+                {
+                    Debug.LogError("|   ) )=3 [APPLE_IAP_REDEEM] error body: " + bodyError);
+                    UIManager.INSTANCE.HideLoading();
+                    Action<bool, string> cb = _OnAppleIapRedeemCallback;
+                    _OnAppleIapRedeemCallback = null;
+                    cb?.Invoke(false, bodyError);
+                    break;
+                }
             case DataSender.QUICK_PLAY:
             case DataSender.REGISTER:
             case DataSender.LOGIN:
             case DataSender.GOOGLE_LOGIN:
             case DataSender.REGISTER_QUICK_PLAY:
             case DataSender.LINK_GOOGLE_ACCOUNT:
+            case DataSender.APPLE_LOGIN:
+            case DataSender.LINK_APPLE_ACCOUNT:
                 {
                     UIManager.Announce(JSON.Parse(bodyError)["message"].Value);
                     UIManager.INSTANCE.HideLoading();
@@ -274,5 +405,9 @@ public class NetworkManager : MonoBehaviour
         }
         DontDestroyOnLoad(gameObject);
         _TrySendInstall();
+    }
+    private void Update()
+    {
+        if (_AppleAuthManager != null) _AppleAuthManager.Update();
     }
 }

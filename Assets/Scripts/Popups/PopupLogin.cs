@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class PopupLogin : BasePopup
 {
-    [SerializeField] private GameObject m_ReEnterPassword, m_ButtonLogin, m_ButtonSignIn, m_ButtonGGLogin, m_ButtonFreePlay, m_ButtonSupport247;
+    [SerializeField] private GameObject m_ReEnterPassword, m_ButtonLogin, m_ButtonSignIn, m_ButtonGGLogin, m_ButtonFreePlay, m_ButtonSupport247, m_ButtonAppleLogin;
     [SerializeField] private List<ItemOnOff> m_TabIOOs;
     [SerializeField] private Hyperlink m_ForgotPasswordH;
     [SerializeField] private TMP_InputField m_UsernameTMPIF, m_PasswordTMPIF, m_ReEnterPasswordTMPIF;
@@ -65,6 +65,11 @@ public class PopupLogin : BasePopup
         NetworkManager.INSTANCE.LogInOrLinkGoogle();
         UIManager.DoClickBase(m_ButtonGGLogin.transform);
     }
+    public void DoClickAppleLogin()
+    {
+        NetworkManager.INSTANCE.LogInOrLinkApple();
+        UIManager.DoClickBase(m_ButtonAppleLogin.transform);
+    }
     public void DoClickFreePlay()
     {
         DataSender.QuickPlay();
@@ -86,6 +91,7 @@ public class PopupLogin : BasePopup
             case DataSender.REGISTER:
             case DataSender.LOGIN:
             case DataSender.GOOGLE_LOGIN:
+            case DataSender.APPLE_LOGIN:
                 {
                     PlayerPrefs.SetString(Database.USERNAME, Database.DB.IsOfficial ? "" : m_UsernameTMPIF.text);
                     PlayerPrefs.SetString(Database.PASSWORD, Database.DB.IsOfficial ? "" : m_PasswordTMPIF.text);

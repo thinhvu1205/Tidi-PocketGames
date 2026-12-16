@@ -58,6 +58,7 @@ public class PopupUpgradeAccount : BasePopup
                     break;
                 }
             case DataSender.LINK_GOOGLE_ACCOUNT:
+            case DataSender.LINK_APPLE_ACCOUNT:
                 {
                     UIManager.Announce("Account linked successfully");
                     Destroy(gameObject);

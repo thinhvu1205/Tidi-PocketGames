@@ -86,7 +86,24 @@ public class IapPurchaser
     {
         Product product = _FirstProduct(_dataO);
         Debug.Log("|   ) )=3 IAP pending | " + (product != null ? product.definition.id : ""));
+#if UNITY_IOS
+        string jwsReceipt = _dataO.Info.Apple?.jwsRepresentation;
+        Debug.Log("|   ) )=3 [APPLE_IAP] jwsRepresentation len: " + (jwsReceipt != null ? jwsReceipt.Length : 0));
+        if (string.IsNullOrEmpty(jwsReceipt))
+        {
+            Debug.LogError("|   ) )=3 [APPLE_IAP] jwsRepresentation is null or empty");
+            UIManager.Announce("Purchase verification failed!");
+            return;
+        }
+        NetworkManager.INSTANCE.RedeemAppleIap(jwsReceipt, (isSuccess, response) =>
+        {
+            Debug.Log("|   ) )=3 [APPLE_IAP] redeem result | success: " + isSuccess + " | response: " + response);
+            if (isSuccess) _StoreSC.ConfirmPurchase(_dataO);
+            else UIManager.Announce("Purchase verification failed!");
+        });
+#else
         _StoreSC.ConfirmPurchase(_dataO);
+#endif
     }
     private void _OnPurchaseConfirmed(Order _dataO)
     {

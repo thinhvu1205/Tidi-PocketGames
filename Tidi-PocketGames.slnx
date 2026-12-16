@@ -15,8 +15,10 @@
   <Project Path="Assembly-CSharp-firstpass.csproj" />
   <Project Path="UniTask.TextMeshPro.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="AppleAuth.csproj" />
   <Project Path="WebP.Editor.csproj" />
   <Project Path="spine-unity-examples-editor.csproj" />
+  <Project Path="AppleAuth.Editor.csproj" />
   <Project Path="UniTask.Editor.csproj" />
   <Project Path="UniTask.DOTween.csproj" />
 </Solution>
