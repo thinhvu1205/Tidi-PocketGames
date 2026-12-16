@@ -290,7 +290,7 @@ public class LobbyPanel : GameListener
     {
         m_CountUnreadMailsTMPUGUI.transform.parent.gameObject.SetActive(false);
         UIManager.INSTANCE.OpenPopupBanner();
-        NetworkManager.getInstance().UserLogout = false;
+        NetworkManager.INSTANCE.UserLogout = false;
         DataSender.GetListGames();
         m_PanelLoggedin.SetActive(false);
         m_PanelUnloggedin.SetActive(true);

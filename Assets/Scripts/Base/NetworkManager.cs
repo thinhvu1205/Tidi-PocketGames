@@ -16,7 +16,6 @@ public class NetworkManager : MonoBehaviour
     private bool _IsGoogleSignInInitialized;
     public int CountTryInstallSent;
 
-    public static NetworkManager getInstance() { return INSTANCE; }
     public void AddListener(GameListener _aGL) => _DataGLs.Add(_aGL);
     public void RemoveListener(GameListener _aGL) => _DataGLs.Remove(_aGL);
     public void SendGET(string _apiName, string _tail = "", JO _dataJO = null)
