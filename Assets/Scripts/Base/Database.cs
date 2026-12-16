@@ -20,7 +20,7 @@ public class Database
 #if UNITY_ANDROID
     public const string PLATFORM = "PLATFORM_ANDROID";
 #elif UNITY_IOS
-    public const string PLATFORM = "PLATFORM_IOS",
+    public const string PLATFORM = "PLATFORM_IOS";
 #else 
     public const string PLATFORM = "";
 #endif
