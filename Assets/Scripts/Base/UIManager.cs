@@ -40,7 +40,7 @@ public class UIManager : MonoBehaviour
         }
         if (foundPA == null)
         {
-            foundPA = BundleHandler.Instantiate(BundleHandler.LoadGameObject(Database.PU_ANNOUNCEMENT), GetParentPopup()).GetComponent<PopupAnnouncement>();
+            foundPA = BundleHandler.Instantiate(BundleHandler.LoadGameObject("Popups/" + Database.PU_ANNOUNCEMENT), GetParentPopup()).GetComponent<PopupAnnouncement>();
             INSTANCE.PoolPAs.Add(foundPA);
         }
         foundPA.SetData(_content, _button1Label, _button2Label, _onClickButton1Cb, _onClickButton2Cb, _onClickCloseCb);
@@ -88,7 +88,7 @@ public class UIManager : MonoBehaviour
     public static void AnnounceComingSoon() => Announce("Coming soon");
     private BasePopup _InstantiatePopup(string _path, Action _onCloseCb = null)
     {
-        BasePopup aBP = BundleHandler.Instantiate(BundleHandler.LoadGameObject(_path), GetParentPopup()).GetComponent<BasePopup>();
+        BasePopup aBP = BundleHandler.Instantiate(BundleHandler.LoadGameObject("Popups/" + _path), GetParentPopup()).GetComponent<BasePopup>();
         aBP.SetOnCloseCb(_onCloseCb);
         return aBP;
     }

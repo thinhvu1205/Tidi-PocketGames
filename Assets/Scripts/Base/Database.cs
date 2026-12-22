@@ -25,9 +25,9 @@ public class Database
     public const string PLATFORM = "";
 #endif
     public const string BASE_URL = "https://rubyclubph.com/", USERNAME = "USERNAME", PASSWORD = "PASSWORD", PUBLISHER = "rubyclub_001",
-        PU_MAIL = "Popups/PopupMail", PU_ANNOUNCEMENT = "Popups/PopupAnnouncement", PU_ACCOUNT = "Popups/PopupAccount", PU_SUPPORT = "Popups/PopupSupport",
-        PU_UPGRADE_ACCOUNT = "Popups/PopupUpgradeAccount", PU_VIP = "Popups/PopupVip", PU_BANNER = "Popups/PopupBanner", PU_DEPOSIT = "Popups/PopupDeposit",
-        PU_WITHDRAW = "Popups/PopupWithdraw", PU_RULE_CASH_FLOW = "Popups/PopupRuleCashFlow", MAIN_SCENE = "MainScene", PLATFORM_ID = "2",
+        PU_MAIL = "PopupMail", PU_ANNOUNCEMENT = "PopupAnnouncement", PU_ACCOUNT = "PopupAccount", PU_SUPPORT = "PopupSupport",
+        PU_UPGRADE_ACCOUNT = "PopupUpgradeAccount", PU_VIP = "PopupVip", PU_BANNER = "PopupBanner", PU_DEPOSIT = "PopupDeposit",
+        PU_WITHDRAW = "PopupWithdraw", PU_RULE_CASH_FLOW = "PopupRuleCashFlow", MAIN_SCENE = "MainScene", PLATFORM_ID = "2",
         STORED_IS_INSTALL_SENT = "IsInstallSent";
     public Dictionary<int, GameInfo> GamesInfoD = new();
     public List<VipInfo> VipVIs = new();
