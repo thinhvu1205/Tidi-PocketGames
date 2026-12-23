@@ -24,7 +24,7 @@ public class Database
 #else 
     public const string PLATFORM = "";
 #endif
-    public const string BASE_URL = "https://rubyclubph.com/", USERNAME = "USERNAME", PASSWORD = "PASSWORD", PUBLISHER = "rubyclub_001",
+    public const string BASE_URL = "https://rubyclubph.com/", USERNAME = "USERNAME", PASSWORD = "PASSWORD", PUBLISHER = "rubyclub_003",
         PU_MAIL = "PopupMail", PU_ANNOUNCEMENT = "PopupAnnouncement", PU_ACCOUNT = "PopupAccount", PU_SUPPORT = "PopupSupport",
         PU_UPGRADE_ACCOUNT = "PopupUpgradeAccount", PU_VIP = "PopupVip", PU_BANNER = "PopupBanner", PU_DEPOSIT = "PopupDeposit",
         PU_WITHDRAW = "PopupWithdraw", PU_RULE_CASH_FLOW = "PopupRuleCashFlow", MAIN_SCENE = "MainScene", PLATFORM_ID = "2",
