@@ -1,0 +1,5437 @@
+# Generated with protoc-gen-openapi
+# https://github.com/google/gnostic/tree/master/cmd/protoc-gen-openapi
+
+openapi: 3.0.3
+info:
+    title: ""
+    version: 0.0.1
+paths:
+    /Cash/Adjustment:
+        post:
+            tags:
+                - CashService
+            operationId: CashService_BalanceAdjustment
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/pgsoft.cash.v1.BalanceAdjustmentRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/pgsoft.cash.v1.BalanceAdjustmentResponse'
+    /Cash/Get:
+        post:
+            tags:
+                - CashService
+            operationId: CashService_GetPlayerWallet
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/pgsoft.cash.v1.GetPlayerWalletRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/pgsoft.cash.v1.GetPlayerWalletResponse'
+    /Cash/TransferInOut:
+        post:
+            tags:
+                - CashService
+            operationId: CashService_BetPayout
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/pgsoft.cash.v1.BetPayoutRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/pgsoft.cash.v1.BetPayoutResponse'
+    /Cash/UpdateBetDetail:
+        post:
+            tags:
+                - CashService
+            operationId: CashService_UpdateBetDetail
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/pgsoft.cash.v1.UpdateBetDetailRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/pgsoft.cash.v1.UpdateBetDetailResponse'
+    /VerifySession:
+        post:
+            tags:
+                - AuthService
+            operationId: AuthService_VerifySession
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/auth.v1.VerifySessionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/auth.v1.VerifySessionResponse'
+    /api/v1/admin/banners:
+        get:
+            tags:
+                - AdminBannerService
+            operationId: AdminBannerService_GetBannerList
+            parameters:
+                - name: publisherCode
+                  in: query
+                  schema:
+                    type: string
+                - name: placement
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.banner.v1.BannerList'
+        put:
+            tags:
+                - AdminBannerService
+            operationId: AdminBannerService_SaveBannerList
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/admin.banner.v1.SaveBannerListRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.banner.v1.BannerList'
+    /api/v1/admin/banners/image:
+        post:
+            tags:
+                - AdminBannerService
+            description: Supply one multipart file in the file field.
+            operationId: AdminBannerService_UploadBannerImage
+            requestBody:
+                required: true
+                content:
+                    multipart/form-data:
+                        schema:
+                            type: object
+                            required: [file]
+                            properties:
+                                file:
+                                    type: string
+                                    format: binary
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.banner.v1.UploadBannerImageResponse'
+    /api/v1/admin/dashboard/today:
+        get:
+            tags:
+                - DashboardService
+            operationId: DashboardService_GetTodayStats
+            parameters:
+                - name: publisherCode
+                  in: query
+                  description: Empty = global; unassigned = missing/empty acquisition publisher.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.dashboard.v1.GetTodayStatsResponse'
+    /api/v1/admin/deposit:
+        post:
+            tags:
+                - AdminDepositService
+            operationId: AdminDepositService_CreateDeposit
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/deposit.v1.CreateDepositRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/deposit.v1.CreateDepositResponse'
+    /api/v1/admin/deposit/grant:
+        post:
+            tags:
+                - AdminDepositService
+            operationId: AdminDepositService_GrantDeposit
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/deposit.v1.GrantDepositRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/deposit.v1.GrantDepositResponse'
+    /api/v1/admin/deposit/list:
+        get:
+            tags:
+                - AdminDepositService
+            description: 'Role: admin'
+            operationId: AdminDepositService_ListDeposits
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+                - name: claimed
+                  in: query
+                  schema:
+                    type: boolean
+                - name: sender
+                  in: query
+                  schema:
+                    type: string
+                - name: receiver
+                  in: query
+                  schema:
+                    type: string
+                - name: tx
+                  in: query
+                  schema:
+                    type: string
+                - name: channel
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/deposit.v1.ListDepositsResponse'
+    /api/v1/admin/games:
+        get:
+            tags:
+                - AdminGameService
+            operationId: AdminGameService_ListAdminGames
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: enabled
+                  in: query
+                  schema:
+                    type: boolean
+                - name: status
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: releaseStatus
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: hasImage
+                  in: query
+                  schema:
+                    type: boolean
+                - name: hasSyncError
+                  in: query
+                  schema:
+                    type: boolean
+                - name: search
+                  in: query
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  schema:
+                    type: string
+                - name: tag
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/game.v1.ListAdminGamesResponse'
+    /api/v1/admin/games/icons/ingest:
+        post:
+            tags:
+                - AdminGameService
+            operationId: AdminGameService_IngestGameIcons
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/game.v1.IngestGameIconsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/game.v1.IngestGameIconsResponse'
+    /api/v1/admin/games/icons/ingest/status:
+        get:
+            tags:
+                - AdminGameService
+            operationId: AdminGameService_GetIconIngestStatus
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/game.v1.IconIngestStatus'
+    /api/v1/admin/games/icons/list:
+        get:
+            tags:
+                - AdminGameService
+            operationId: AdminGameService_ListAvailableIcons
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/game.v1.ListAvailableIconsResponse'
+    /api/v1/admin/games/icons/map:
+        post:
+            tags:
+                - AdminGameService
+            operationId: AdminGameService_MapGameIcons
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/game.v1.MapGameIconsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/game.v1.MapGameIconsResponse'
+    /api/v1/admin/games/refresh:
+        post:
+            tags:
+                - AdminGameService
+            operationId: AdminGameService_RefreshGameCatalog
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/game.v1.RefreshGameCatalogRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/game.v1.RefreshGameCatalogResponse'
+    /api/v1/admin/games/refresh/status:
+        get:
+            tags:
+                - AdminGameService
+            operationId: AdminGameService_GetGameCatalogRefreshStatus
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/game.v1.RefreshStatus'
+    /api/v1/admin/games/toggle:
+        post:
+            tags:
+                - AdminGameService
+            operationId: AdminGameService_ToggleGames
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/game.v1.ToggleGamesRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/game.v1.ToggleGamesResponse'
+    /api/v1/admin/games/{gameId}:
+        get:
+            tags:
+                - AdminGameService
+            operationId: AdminGameService_GetGame
+            parameters:
+                - name: gameId
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/game.v1.GameRecord'
+    /api/v1/admin/games/{gameId}/icon:
+        put:
+            tags:
+                - AdminGameService
+            operationId: AdminGameService_UpdateGameIcon
+            parameters:
+                - name: gameId
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: int32
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/game.v1.UpdateGameIconRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/game.v1.GameRecord'
+    /api/v1/admin/games/{gameId}/tags/{tagId}:
+        post:
+            tags:
+                - AdminTagService
+            operationId: AdminTagService_AssignGameTag
+            parameters:
+                - name: gameId
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: int32
+                - name: tagId
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: int32
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/admin.tag.v1.AssignGameTagRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.tag.v1.AssignGameTagResponse'
+    /api/v1/admin/games/{gameId}/tags/{tagId}/remove:
+        post:
+            tags:
+                - AdminTagService
+            operationId: AdminTagService_RemoveGameTag
+            parameters:
+                - name: gameId
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: int32
+                - name: tagId
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: int32
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/admin.tag.v1.RemoveGameTagRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.tag.v1.RemoveGameTagResponse'
+    /api/v1/admin/mail/create:
+        post:
+            tags:
+                - AdminMailService
+            operationId: AdminMailService_CreateMail
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/mail.v1.CreateMailRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/mail.v1.CreateMailResponse'
+    /api/v1/admin/mail/list:
+        get:
+            tags:
+                - AdminMailService
+            operationId: AdminMailService_GetMails
+            parameters:
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: isClaimed
+                  in: query
+                  schema:
+                    type: boolean
+                - name: isDeleted
+                  in: query
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/mail.v1.GetMailsResponse'
+    /api/v1/admin/partner-codes:
+        get:
+            tags:
+                - AdminPartnerService
+            operationId: AdminPartnerService_ListPartnerCodes
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: active
+                  in: query
+                  description: 'Tri-state: unset = all codes, true = active only, false = inactive only.'
+                  schema:
+                    type: boolean
+                - name: codeContains
+                  in: query
+                  description: Case-sensitive substring match on code.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.partner.v1.ListPartnerCodesResponse'
+        post:
+            tags:
+                - AdminPartnerService
+            operationId: AdminPartnerService_CreatePartnerCode
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/admin.partner.v1.CreatePartnerCodeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.partner.v1.PartnerCode'
+    /api/v1/admin/partner-codes/{partnerCodeId}/active:
+        post:
+            tags:
+                - AdminPartnerService
+            operationId: AdminPartnerService_SetPartnerCodeActive
+            parameters:
+                - name: partnerCodeId
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: int32
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/admin.partner.v1.SetPartnerCodeActiveRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.partner.v1.PartnerCode'
+    /api/v1/admin/partner-codes/{partnerCodeId}/rename:
+        post:
+            tags:
+                - AdminPartnerService
+            operationId: AdminPartnerService_RenamePartnerCode
+            parameters:
+                - name: partnerCodeId
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: int32
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/admin.partner.v1.RenamePartnerCodeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.partner.v1.PartnerCode'
+    /api/v1/admin/publishers:
+        get:
+            tags:
+                - AdminPublisherService
+            operationId: AdminPublisherService_ListPublishers
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: active
+                  in: query
+                  schema:
+                    type: boolean
+                - name: codeContains
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.publisher.v1.ListPublishersResponse'
+        post:
+            tags:
+                - AdminPublisherService
+            operationId: AdminPublisherService_CreatePublisher
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/admin.publisher.v1.CreatePublisherRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.publisher.v1.Publisher'
+    /api/v1/admin/publishers/{publisherId}/active:
+        post:
+            tags:
+                - AdminPublisherService
+            operationId: AdminPublisherService_SetPublisherActive
+            parameters:
+                - name: publisherId
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: int32
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/admin.publisher.v1.SetPublisherActiveRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.publisher.v1.Publisher'
+    /api/v1/admin/publishers/{publisherId}/rename:
+        post:
+            tags:
+                - AdminPublisherService
+            operationId: AdminPublisherService_RenamePublisher
+            parameters:
+                - name: publisherId
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: int32
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/admin.publisher.v1.RenamePublisherRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.publisher.v1.Publisher'
+    /api/v1/admin/report/attribution:
+        get:
+            tags:
+                - AttributionReportService
+            operationId: AttributionReportService_GetAttributionReport
+            parameters:
+                - name: fromDate
+                  in: query
+                  description: |-
+                    Business dates ("2006-01-02"), parsed in Asia/Bangkok like the other
+                     report endpoints; both mandatory.
+                  schema:
+                    type: string
+                - name: toDate
+                  in: query
+                  schema:
+                    type: string
+                - name: sourceKind
+                  in: query
+                  description: 'Optional filters. source_kind: partner|sid|utm|unknown; empty = all.'
+                  schema:
+                    type: string
+                - name: platform
+                  in: query
+                  description: 'Fixed beacon platform filter: h5|android|unknown; empty = all.'
+                  schema:
+                    type: string
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: publisherCode
+                  in: query
+                  description: |-
+                    Empty = all publishers; "unassigned" includes legacy empty and missing
+                     publisher attributions. Retired known codes remain readable.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.report.v1.GetAttributionReportResponse'
+    /api/v1/admin/report/conversions:
+        get:
+            tags:
+                - AttributionReportService
+            operationId: AttributionReportService_GetConversionsReport
+            parameters:
+                - name: fromDate
+                  in: query
+                  description: |-
+                    Business dates ("2006-01-02"), parsed in Asia/Bangkok; all three
+                     sections are scoped to this event_time range.
+                  schema:
+                    type: string
+                - name: toDate
+                  in: query
+                  schema:
+                    type: string
+                - name: failuresPage
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: failuresPageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: publisherCode
+                  in: query
+                  schema:
+                    type: string
+                - name: channel
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.report.v1.GetConversionsReportResponse'
+    /api/v1/admin/report/conversions/prune:
+        post:
+            tags:
+                - AttributionReportService
+            operationId: AttributionReportService_PruneConversionEvents
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/admin.report.v1.PruneConversionEventsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.report.v1.PruneConversionEventsResponse'
+    /api/v1/admin/report/conversions/{id}:
+        delete:
+            tags:
+                - AttributionReportService
+            operationId: AttributionReportService_DeleteConversionEvent
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.report.v1.DeleteConversionEventResponse'
+    /api/v1/admin/report/revenue:
+        get:
+            tags:
+                - ReportService
+            operationId: ReportService_GetRptRevenue
+            parameters:
+                - name: fromDate
+                  in: query
+                  schema:
+                    type: string
+                - name: toDate
+                  in: query
+                  schema:
+                    type: string
+                - name: publisherCode
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.report.v1.GetRptRevenueResponse'
+    /api/v1/admin/report/share-revenue:
+        get:
+            tags:
+                - ReportService
+            operationId: ReportService_GetRptShareRevenue
+            parameters:
+                - name: fromDate
+                  in: query
+                  schema:
+                    type: string
+                - name: toDate
+                  in: query
+                  schema:
+                    type: string
+                - name: publisherCode
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.report.v1.GetRptShareRevenueResponse'
+    /api/v1/admin/report/user:
+        get:
+            tags:
+                - ReportService
+            operationId: ReportService_GetRptUser
+            parameters:
+                - name: fromDate
+                  in: query
+                  schema:
+                    type: string
+                - name: toDate
+                  in: query
+                  schema:
+                    type: string
+                - name: publisherCode
+                  in: query
+                  description: |-
+                    Empty uses the legacy global snapshot; "unassigned" scopes to users with
+                     no publisher attribution. Retired publisher codes remain reportable.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.report.v1.GetRptUserResponse'
+    /api/v1/admin/setting:
+        get:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_GetAllSettings
+            parameters:
+                - name: publisherCode
+                  in: query
+                  description: Scopes new_account_gift, live chat, show_shop and iap_shop_packages. Empty selects unassigned players.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.GetAllSettingsResponse'
+    /api/v1/admin/setting/auto-approve-threshold:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetAutoApproveThreshold
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetAutoApproveThresholdRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetAutoApproveThresholdResponse'
+    /api/v1/admin/setting/cashback:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetCashback
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetCashbackRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetCashbackResponse'
+    /api/v1/admin/setting/conversion-targets:
+        get:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_ListConversionTargets
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.setting.v1.ListConversionTargetsResponse'
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_CreateConversionTarget
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/admin.setting.v1.CreateConversionTargetRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.setting.v1.CreateConversionTargetResponse'
+    /api/v1/admin/setting/conversion-targets/bind:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_BindPublisherTarget
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/admin.setting.v1.BindPublisherTargetRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.setting.v1.BindPublisherTargetResponse'
+    /api/v1/admin/setting/conversion-targets/bindings:
+        get:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_ListPublisherBindings
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.setting.v1.ListPublisherBindingsResponse'
+    /api/v1/admin/setting/conversion-targets/unbind:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_UnbindPublisherTarget
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/admin.setting.v1.UnbindPublisherTargetRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.setting.v1.UnbindPublisherTargetResponse'
+    /api/v1/admin/setting/conversion-targets/{id}:
+        delete:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_DeleteConversionTarget
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.setting.v1.DeleteConversionTargetResponse'
+    /api/v1/admin/setting/conversion-targets/{id}/toggle:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_ToggleConversionTarget
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/admin.setting.v1.ToggleConversionTargetRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.setting.v1.ToggleConversionTargetResponse'
+    /api/v1/admin/setting/country-alpha2-code:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetCountryAlpha2Code
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetCountryAlpha2CodeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetCountryAlpha2CodeResponse'
+    /api/v1/admin/setting/deposit-channels:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetDepositChannels
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetDepositChannelsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetDepositChannelsResponse'
+    /api/v1/admin/setting/deposit-rate:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetDepositRate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetDepositRateRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetDepositRateResponse'
+    /api/v1/admin/setting/first-deposit-bonus:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetFirstDepositBonus
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetFirstDepositBonusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetFirstDepositBonusResponse'
+    /api/v1/admin/setting/iap-shop-packages:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetIAPShopPackages
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetIAPShopPackagesRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetIAPShopPackagesResponse'
+    /api/v1/admin/setting/iap-withdrawal-mode:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetIAPWithdrawalMode
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetIAPWithdrawalModeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetIAPWithdrawalModeResponse'
+    /api/v1/admin/setting/live-chat:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetLiveChat
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetLiveChatRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetLiveChatResponse'
+    /api/v1/admin/setting/max-deposit-amount:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetMaxDepositAmount
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetMaxDepositAmountRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetMaxDepositAmountResponse'
+    /api/v1/admin/setting/max-withdraw-amount:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetMaxWithdrawAmount
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetMaxWithdrawAmountRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetMaxWithdrawAmountResponse'
+    /api/v1/admin/setting/max-withdraw-retry:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetMaxWithdrawRetry
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetMaxWithdrawRetryRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetMaxWithdrawRetryResponse'
+    /api/v1/admin/setting/min-balance:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetMinBalance
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetMinBalanceRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetMinBalanceResponse'
+    /api/v1/admin/setting/min-deposit-amount:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetMinDepositAmount
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetMinDepositAmountRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetMinDepositAmountResponse'
+    /api/v1/admin/setting/min-withdraw-amount:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetMinWithdrawAmount
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetMinWithdrawAmountRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetMinWithdrawAmountResponse'
+    /api/v1/admin/setting/new-account-gift:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetNewAccountGift
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetNewAccountGiftRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetNewAccountGiftResponse'
+    /api/v1/admin/setting/required-bet-modifier:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetRequiredBetModifier
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetRequiredBetModifierRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetRequiredBetModifierResponse'
+    /api/v1/admin/setting/share-revenue-rates:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetShareRevenueRates
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetShareRevenueRatesRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetShareRevenueRatesResponse'
+    /api/v1/admin/setting/show-shop:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetShowShop
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetShowShopRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetShowShopResponse'
+    /api/v1/admin/setting/social-links:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetSocialLinks
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetSocialLinksRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetSocialLinksResponse'
+    /api/v1/admin/setting/support-links:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetSupportLinks
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetSupportLinksRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetSupportLinksResponse'
+    /api/v1/admin/setting/tracking-capi:
+        get:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_GetTrackingCapiSettings
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.GetTrackingCapiSettingsResponse'
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetTrackingCapiSettings
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetTrackingCapiSettingsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetTrackingCapiSettingsResponse'
+    /api/v1/admin/setting/vips:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetVips
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetVipsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetVipsResponse'
+    /api/v1/admin/setting/withdraw-channels:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetWithdrawChannels
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetWithdrawChannelsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetWithdrawChannelsResponse'
+    /api/v1/admin/setting/withdraw-rate:
+        post:
+            tags:
+                - AdminSettingService
+            operationId: AdminSettingService_SetWithdrawRate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/setting.v1.SetWithdrawRateRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.SetWithdrawRateResponse'
+    /api/v1/admin/tags:
+        get:
+            tags:
+                - AdminTagService
+            operationId: AdminTagService_ListTags
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.tag.v1.ListTagsResponse'
+        post:
+            tags:
+                - AdminTagService
+            operationId: AdminTagService_CreateTag
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/admin.tag.v1.CreateTagRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/game.v1.Tag'
+    /api/v1/admin/tags/{tagId}/delete:
+        post:
+            tags:
+                - AdminTagService
+            operationId: AdminTagService_DeleteTag
+            parameters:
+                - name: tagId
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: int32
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/admin.tag.v1.DeleteTagRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/admin.tag.v1.DeleteTagResponse'
+    /api/v1/admin/tags/{tagId}/update:
+        post:
+            tags:
+                - AdminTagService
+            operationId: AdminTagService_UpdateTag
+            parameters:
+                - name: tagId
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: int32
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/admin.tag.v1.UpdateTagRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/game.v1.Tag'
+    /api/v1/admin/user/u/{id}/ban:
+        post:
+            tags:
+                - AdminUserService
+            operationId: AdminUserService_BanUser
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/user.v1.BanUserRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/user.v1.BanUserResponse'
+    /api/v1/admin/user/u/{id}/make-admin:
+        post:
+            tags:
+                - AdminUserService
+            operationId: AdminUserService_MakeAdmin
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/user.v1.MakeAdminRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/user.v1.MakeAdminResponse'
+    /api/v1/admin/user/u/{id}/make-cs:
+        post:
+            tags:
+                - AdminUserService
+            operationId: AdminUserService_MakeCS
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/user.v1.MakeCSRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/user.v1.MakeCSResponse'
+    /api/v1/admin/user/u/{id}/make-partner:
+        post:
+            tags:
+                - AdminUserService
+            operationId: AdminUserService_MakePartner
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/user.v1.MakePartnerRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/user.v1.MakePartnerResponse'
+    /api/v1/admin/user/u/{id}/remove-admin:
+        post:
+            tags:
+                - AdminUserService
+            operationId: AdminUserService_RemoveAdmin
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/user.v1.RemoveAdminRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/user.v1.RemoveAdminResponse'
+    /api/v1/admin/user/u/{id}/reset-password:
+        post:
+            tags:
+                - AdminUserService
+            operationId: AdminUserService_ResetUserPassword
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/user.v1.ResetUserPasswordRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/user.v1.ResetUserPasswordResponse'
+    /api/v1/admin/user/u/{id}/suspend:
+        post:
+            tags:
+                - AdminUserService
+            operationId: AdminUserService_SuspendUser
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/user.v1.SuspendUserRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/user.v1.SuspendUserResponse'
+    /api/v1/admin/user/u/{id}/unban:
+        post:
+            tags:
+                - AdminUserService
+            operationId: AdminUserService_UnbanUser
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/user.v1.UnbanUserRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/user.v1.UnbanUserResponse'
+    /api/v1/admin/withdraw/approve:
+        post:
+            tags:
+                - AdminWithdrawService
+            operationId: AdminWithdrawService_ApproveWithdrawal
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/withdraw.v1.ApproveWithdrawalRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/withdraw.v1.ApproveWithdrawalResponse'
+    /api/v1/admin/withdraw/list:
+        get:
+            tags:
+                - AdminWithdrawService
+            operationId: AdminWithdrawService_ListWithdrawals
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: integer
+                    format: enum
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/withdraw.v1.ListWithdrawalsResponse'
+    /api/v1/admin/withdraw/reject:
+        post:
+            tags:
+                - AdminWithdrawService
+            operationId: AdminWithdrawService_RejectWithdrawal
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/withdraw.v1.RejectWithdrawalRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/withdraw.v1.RejectWithdrawalResponse'
+    /api/v1/admin/withdraw/set-as-completed:
+        post:
+            tags:
+                - AdminWithdrawService
+            operationId: AdminWithdrawService_SetAsCompleted
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/withdraw.v1.SetAsCompletedRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/withdraw.v1.SetAsCompletedResponse'
+    /api/v1/admin/withdraw/set-as-failed:
+        post:
+            tags:
+                - AdminWithdrawService
+            operationId: AdminWithdrawService_SetAsFailed
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/withdraw.v1.SetAsFailedRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/withdraw.v1.SetAsFailedResponse'
+    /api/v1/auth/apple/login:
+        post:
+            tags:
+                - AuthService
+            operationId: AuthService_AppleLogin
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/auth.v1.AppleLoginRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/auth.v1.AppleLoginResponse'
+    /api/v1/auth/apple/nonce:
+        post:
+            tags:
+                - AuthService
+            operationId: AuthService_CreateAppleLoginNonce
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/auth.v1.CreateAppleLoginNonceRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/auth.v1.CreateAppleLoginNonceResponse'
+    /api/v1/auth/google/login:
+        get:
+            tags:
+                - AuthService
+            operationId: AuthService_GoogleLogin
+            parameters:
+                - name: token
+                  in: query
+                  schema:
+                    type: string
+                - name: publisherCode
+                  in: query
+                  description: Active publisher for the initial welcome gift. Omit for Unassigned.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/auth.v1.GoogleLoginResponse'
+    /api/v1/auth/launch:
+        post:
+            tags:
+                - AuthService
+            operationId: AuthService_GetLaunchUrl
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/auth.v1.GetLaunchUrlRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/auth.v1.GetLaunchUrlResponse'
+    /api/v1/auth/launch-sdk:
+        post:
+            tags:
+                - AuthService
+            operationId: AuthService_GetLaunchUrlSDK
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/auth.v1.GetLaunchUrlRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/auth.v1.GetLaunchUrlResponse'
+    /api/v1/auth/link-google:
+        post:
+            tags:
+                - AuthService
+            operationId: AuthService_LinkGoogle
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/auth.v1.LinkGoogleRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/auth.v1.LinkGoogleResponse'
+    /api/v1/auth/login:
+        post:
+            tags:
+                - AuthService
+            operationId: AuthService_Login
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/auth.v1.LoginRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/auth.v1.LoginResponse'
+    /api/v1/auth/quick-play:
+        post:
+            tags:
+                - AuthService
+            operationId: AuthService_QuickPlay
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/auth.v1.QuickPlayRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/auth.v1.QuickPlayResponse'
+    /api/v1/auth/register:
+        post:
+            tags:
+                - AuthService
+            operationId: AuthService_Register
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/auth.v1.RegisterRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/auth.v1.RegisterResponse'
+    /api/v1/auth/register-quick-play:
+        post:
+            tags:
+                - AuthService
+            operationId: AuthService_RegisterQuickPlay
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/auth.v1.RegisterQuickPlayRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/auth.v1.RegisterQuickPlayResponse'
+    /api/v1/banners:
+        get:
+            tags:
+                - BannerService
+            operationId: BannerService_GetHomeBanners
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/banner.v1.GetHomeBannersResponse'
+    /api/v1/deposit/claim:
+        post:
+            tags:
+                - DepositService
+            operationId: DepositService_ClaimDeposit
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/deposit.v1.ClaimDepositRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/deposit.v1.ClaimDepositResponse'
+    /api/v1/deposit/notify:
+        post:
+            tags:
+                - DepositService
+            description: public visibility but retricted by whitelist
+            operationId: DepositService_NotifyDeposit
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/deposit.v1.NotifyDepositRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/deposit.v1.NotifyDepositResponse'
+    /api/v1/games:
+        get:
+            tags:
+                - GameService
+            operationId: GameService_ListGames
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: tag
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/game.v1.ListGamesResponse'
+    /api/v1/iap/apple/redeem:
+        post:
+            tags:
+                - IapService
+            operationId: IapService_RedeemApplePurchase
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/iap.v1.RedeemApplePurchaseRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/iap.v1.RedeemApplePurchaseResponse'
+    /api/v1/iap/google/redeem:
+        post:
+            tags:
+                - IapService
+            operationId: IapService_RedeemGooglePurchase
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/iap.v1.RedeemGooglePurchaseRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/iap.v1.RedeemGooglePurchaseResponse'
+    /api/v1/mail/claim/{id}:
+        get:
+            tags:
+                - MailService
+            operationId: MailService_ClaimMail
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/mail.v1.ClaimMailResponse'
+    /api/v1/mail/delete:
+        post:
+            tags:
+                - MailService
+            operationId: MailService_DeleteMails
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/mail.v1.DeleteMailsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/mail.v1.DeleteMailsResponse'
+    /api/v1/mail/delete/{id}:
+        get:
+            tags:
+                - MailService
+            operationId: MailService_DeleteMail
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/mail.v1.DeleteMailResponse'
+    /api/v1/mail/my:
+        get:
+            tags:
+                - MailService
+            operationId: MailService_GetMyMail
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/mail.v1.GetMyMailResponse'
+    /api/v1/mail/read/{id}:
+        get:
+            tags:
+                - MailService
+            operationId: MailService_ReadMail
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/mail.v1.ReadMailResponse'
+    /api/v1/settings:
+        get:
+            tags:
+                - SettingService
+            operationId: SettingService_GetSettings
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.GetSettingsResponse'
+    /api/v1/settings/live-chat:
+        get:
+            tags:
+                - SettingService
+            operationId: SettingService_GetLiveChatSettings
+            parameters:
+                - name: publisherCode
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/setting.v1.GetLiveChatSettingsResponse'
+    /api/v1/tracking/attributes:
+        post:
+            tags:
+                - TrackingService
+            operationId: TrackingService_SaveAttributes
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/tracking.v1.SaveAttributesRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/tracking.v1.SaveAttributesResponse'
+    /api/v1/tracking/events:
+        post:
+            tags:
+                - TrackingService
+            description: Authenticated client event reporting for standard/custom events.
+            operationId: TrackingService_ReportEvent
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/tracking.v1.ReportEventRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/tracking.v1.ReportEventResponse'
+    /api/v1/tracking/install:
+        post:
+            tags:
+                - TrackingService
+            description: Public beacon for first app launch before login or registration.
+            operationId: TrackingService_InstallApp
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/tracking.v1.InstallAppRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/tracking.v1.InstallAppResponse'
+    /api/v1/tracking/publishers:
+        get:
+            tags:
+                - TrackingService
+            description: Authenticated clients may discover currently active app publishers.
+            operationId: TrackingService_ListPublishers
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/tracking.v1.ListPublishersResponse'
+    /api/v1/user:
+        get:
+            tags:
+                - AdminUserService
+            description: 'Role: admin'
+            operationId: AdminUserService_ListUsers
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: status
+                  in: query
+                  schema:
+                    type: integer
+                    format: enum
+                - name: role
+                  in: query
+                  schema:
+                    type: integer
+                    format: enum
+                - name: orderByBalance
+                  in: query
+                  schema:
+                    type: integer
+                    format: enum
+                - name: orderByDeposit
+                  in: query
+                  schema:
+                    type: integer
+                    format: enum
+                - name: orderByWithdraw
+                  in: query
+                  schema:
+                    type: integer
+                    format: enum
+                - name: orderByBet
+                  in: query
+                  schema:
+                    type: integer
+                    format: enum
+                - name: orderByCreatedAt
+                  in: query
+                  schema:
+                    type: integer
+                    format: enum
+                - name: email
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/user.v1.ListUsersResponse'
+    /api/v1/user/me:
+        get:
+            tags:
+                - UserService
+            operationId: UserService_GetMyUser
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/user.v1.GetMyUserResponse'
+    /api/v1/user/me/libredesk-token:
+        post:
+            tags:
+                - UserService
+            operationId: UserService_GetLibreDeskToken
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/user.v1.GetLibreDeskTokenRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/user.v1.GetLibreDeskTokenResponse'
+    /api/v1/withdraw:
+        post:
+            tags:
+                - WithdrawService
+            operationId: WithdrawService_Withdraw
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/withdraw.v1.WithdrawRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/withdraw.v1.WithdrawResponse'
+    /api/v1/withdraw/job:
+        post:
+            tags:
+                - WithdrawService
+            operationId: WithdrawService_GetJob
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/withdraw.v1.GetJobRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/withdraw.v1.GetJobResponse'
+    /api/v1/withdraw/mine:
+        get:
+            tags:
+                - WithdrawService
+            operationId: WithdrawService_GetMyWithdrawals
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: status
+                  in: query
+                  schema:
+                    type: integer
+                    format: enum
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/withdraw.v1.GetMyWithdrawalsResponse'
+    /api/v1/withdraw/notify:
+        post:
+            tags:
+                - WithdrawService
+            operationId: WithdrawService_NotifyJob
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/withdraw.v1.NotifyJobRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/withdraw.v1.NotifyJobResponse'
+components:
+    schemas:
+        admin.banner.v1.BannerItem:
+            type: object
+            properties:
+                id:
+                    type: string
+                enabled:
+                    type: boolean
+                imagePath:
+                    type: string
+                imageUrl:
+                    type: string
+                destination:
+                    type: string
+                gameId:
+                    type: integer
+                    format: int32
+                url:
+                    type: string
+                fromDate:
+                    type: string
+                toDate:
+                    type: string
+                vipLevels:
+                    type: array
+                    items:
+                        type: integer
+                        format: int32
+        admin.banner.v1.BannerList:
+            type: object
+            properties:
+                revision:
+                    type: integer
+                    format: int32
+                enabled:
+                    type: boolean
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/admin.banner.v1.BannerItem'
+        admin.banner.v1.SaveBannerListRequest:
+            type: object
+            properties:
+                publisherCode:
+                    type: string
+                placement:
+                    type: string
+                list:
+                    $ref: '#/components/schemas/admin.banner.v1.BannerList'
+        admin.banner.v1.UploadBannerImageRequest:
+            type: object
+            properties: {}
+        admin.banner.v1.UploadBannerImageResponse:
+            type: object
+            properties:
+                imagePath:
+                    type: string
+                imageUrl:
+                    type: string
+        admin.dashboard.v1.GetTodayStatsResponse:
+            type: object
+            properties:
+                businessDate:
+                    type: string
+                timeZone:
+                    type: string
+                currency:
+                    type: string
+                scopeKind:
+                    type: string
+                publisherCode:
+                    type: string
+                definitionVersion:
+                    type: integer
+                    format: int32
+                generation:
+                    type: string
+                observedAt:
+                    type: string
+                    format: date-time
+                publishedAt:
+                    type: string
+                    format: date-time
+                serverNow:
+                    type: string
+                    format: date-time
+                stale:
+                    type: boolean
+                stats:
+                    $ref: '#/components/schemas/admin.dashboard.v1.TodayStats'
+        admin.dashboard.v1.TodayStats:
+            type: object
+            properties:
+                newUsers:
+                    type: string
+                newUserPlays:
+                    type: string
+                uniqueUserPlays:
+                    type: string
+                newUserDeposits:
+                    type: string
+                newDepositors:
+                    type: string
+                depositAmountNewUsers:
+                    type: string
+                depositAmountNewDepositors:
+                    type: string
+                depositTransactionCount:
+                    type: string
+                withdrawTransactionCount:
+                    type: string
+                uniqueDepositors:
+                    type: string
+                uniqueWithdrawers:
+                    type: string
+                depositAmount:
+                    type: string
+                withdrawAmount:
+                    type: string
+                grossRevenue:
+                    type: string
+        admin.partner.v1.CreatePartnerCodeRequest:
+            type: object
+            properties:
+                code:
+                    type: string
+                    description: |-
+                        4-16 alphanumeric characters, not purely numeric (SIDs are 9 digits;
+                         the namespaces must stay disjoint). Purely-numeric codes are rejected in
+                         biz — a regex alone cannot express that rule.
+                name:
+                    type: string
+        admin.partner.v1.ListPartnerCodesResponse:
+            type: object
+            properties:
+                partnerCodes:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/admin.partner.v1.PartnerCode'
+                pagination:
+                    $ref: '#/components/schemas/common.v1.Pagination'
+        admin.partner.v1.PartnerCode:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    format: int32
+                code:
+                    type: string
+                name:
+                    type: string
+                active:
+                    type: boolean
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        admin.partner.v1.RenamePartnerCodeRequest:
+            type: object
+            properties:
+                partnerCodeId:
+                    type: integer
+                    format: int32
+                name:
+                    type: string
+        admin.partner.v1.SetPartnerCodeActiveRequest:
+            type: object
+            properties:
+                partnerCodeId:
+                    type: integer
+                    format: int32
+                active:
+                    type: boolean
+        admin.publisher.v1.CreatePublisherRequest:
+            type: object
+            properties:
+                code:
+                    type: string
+                    description: |-
+                        Lowercase URL-safe identifier after normalization; all, unknown,
+                         unassigned, and global are reserved for report-filter semantics.
+                name:
+                    type: string
+        admin.publisher.v1.ListPublishersResponse:
+            type: object
+            properties:
+                publishers:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/admin.publisher.v1.Publisher'
+                pagination:
+                    $ref: '#/components/schemas/common.v1.Pagination'
+        admin.publisher.v1.Publisher:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    format: int32
+                code:
+                    type: string
+                name:
+                    type: string
+                active:
+                    type: boolean
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        admin.publisher.v1.RenamePublisherRequest:
+            type: object
+            properties:
+                publisherId:
+                    type: integer
+                    format: int32
+                name:
+                    type: string
+        admin.publisher.v1.SetPublisherActiveRequest:
+            type: object
+            properties:
+                publisherId:
+                    type: integer
+                    format: int32
+                active:
+                    type: boolean
+        admin.report.v1.AttributionReportRow:
+            type: object
+            properties:
+                reportDate:
+                    type: string
+                    format: date-time
+                sourceKind:
+                    type: string
+                sourceValue:
+                    type: string
+                utmCampaign:
+                    type: string
+                platform:
+                    type: string
+                registrations:
+                    type: string
+                officialRegistrations:
+                    type: string
+                ftdCount:
+                    type: string
+                firstPlayCount:
+                    type: string
+                d0FtdCount:
+                    type: string
+                depositingUsers:
+                    type: string
+                ftdAmount:
+                    type: number
+                    format: double
+                ggr:
+                    type: number
+                    format: double
+                timeToFtdP50Secs:
+                    type: string
+                    description: |-
+                        Median / p90 of (CompleteRegistration event_time → first_deposit_at)
+                         over the row's FTD cohort; 0 = not available (pre-feature cohort).
+                timeToFtdP90Secs:
+                    type: string
+                publisherCode:
+                    type: string
+        admin.report.v1.AttributionReportTotals:
+            type: object
+            properties:
+                registrations:
+                    type: string
+                    description: |-
+                        Sums across the FILTERED rows. Percentiles are not additive and are
+                         reported per row only — totals carry 0 (NA convention).
+                officialRegistrations:
+                    type: string
+                ftdCount:
+                    type: string
+                firstPlayCount:
+                    type: string
+                d0FtdCount:
+                    type: string
+                depositingUsers:
+                    type: string
+                ftdAmount:
+                    type: number
+                    format: double
+                ggr:
+                    type: number
+                    format: double
+        admin.report.v1.ConversionEventDayCount:
+            type: object
+            properties:
+                day:
+                    type: string
+                    format: date-time
+                eventName:
+                    type: string
+                count:
+                    type: string
+        admin.report.v1.ConversionFailure:
+            type: object
+            properties:
+                id:
+                    type: string
+                eventId:
+                    type: string
+                userId:
+                    type: string
+                eventName:
+                    type: string
+                eventTime:
+                    type: string
+                    format: date-time
+                attempts:
+                    type: integer
+                    format: int32
+                lastError:
+                    type: string
+                lastAttemptAt:
+                    type: string
+                    format: date-time
+                createdAt:
+                    type: string
+                    format: date-time
+                channel:
+                    type: string
+                payloadParamsJson:
+                    type: string
+        admin.report.v1.ConversionRecentEvent:
+            type: object
+            properties:
+                id:
+                    type: string
+                eventId:
+                    type: string
+                channel:
+                    type: string
+                userId:
+                    type: string
+                eventName:
+                    type: string
+                eventTime:
+                    type: string
+                    format: date-time
+                status:
+                    type: string
+                attempts:
+                    type: integer
+                    format: int32
+                lastError:
+                    type: string
+                sentAt:
+                    type: string
+                    format: date-time
+                lastAttemptAt:
+                    type: string
+                    format: date-time
+                payloadParamsJson:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                pixelId:
+                    type: string
+                testCode:
+                    type: string
+                latencyMs:
+                    type: string
+                responsePayloadJson:
+                    type: string
+                publisherCode:
+                    type: string
+                publisherName:
+                    type: string
+        admin.report.v1.ConversionStatusCount:
+            type: object
+            properties:
+                status:
+                    type: string
+                count:
+                    type: string
+        admin.report.v1.DeleteConversionEventResponse:
+            type: object
+            properties:
+                success:
+                    type: boolean
+        admin.report.v1.GetAttributionReportResponse:
+            type: object
+            properties:
+                rows:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/admin.report.v1.AttributionReportRow'
+                totals:
+                    $ref: '#/components/schemas/admin.report.v1.AttributionReportTotals'
+                pagination:
+                    $ref: '#/components/schemas/common.v1.Pagination'
+        admin.report.v1.GetConversionsReportResponse:
+            type: object
+            properties:
+                statusCounts:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/admin.report.v1.ConversionStatusCount'
+                    description: Delivery-status breakdown over the range (live query, no aggregation).
+                eventDayCounts:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/admin.report.v1.ConversionEventDayCount'
+                    description: Per business day (Asia/Bangkok) per event_name counts over the range.
+                recentFailures:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/admin.report.v1.ConversionFailure'
+                    description: last_error-bearing rows, newest attempt first, paginated.
+                failuresPagination:
+                    $ref: '#/components/schemas/common.v1.Pagination'
+                recentEvents:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/admin.report.v1.ConversionRecentEvent'
+                    description: Recent outgoing calls to Facebook / TikTok with parameters and status for dev inspection.
+        admin.report.v1.GetRptRevenueResponse:
+            type: object
+            properties:
+                reports:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/admin.report.v1.RptRevenue'
+        admin.report.v1.GetRptShareRevenueResponse:
+            type: object
+            properties:
+                reports:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/admin.report.v1.RptShareRevenue'
+        admin.report.v1.GetRptUserResponse:
+            type: object
+            properties:
+                reports:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/admin.report.v1.RptUser'
+        admin.report.v1.PruneConversionEventsRequest:
+            type: object
+            properties:
+                olderThanDays:
+                    type: integer
+                    format: int32
+        admin.report.v1.PruneConversionEventsResponse:
+            type: object
+            properties:
+                deletedCount:
+                    type: integer
+                    format: int32
+        admin.report.v1.RptRevenue:
+            type: object
+            properties:
+                reportDate:
+                    type: string
+                    format: date-time
+                depositTransactionCount:
+                    type: string
+                withdrawTransactionCount:
+                    type: string
+                uniqueDepositUsers:
+                    type: string
+                uniqueWithdrawUsers:
+                    type: string
+                depositAmount:
+                    type: number
+                    format: double
+                withdrawAmount:
+                    type: number
+                    format: double
+                grossRevenue:
+                    type: number
+                    format: double
+        admin.report.v1.RptShareRevenue:
+            type: object
+            properties:
+                reportDate:
+                    type: string
+                    format: date-time
+                deposits:
+                    type: object
+                    additionalProperties:
+                        type: number
+                        format: double
+                withdraws:
+                    type: object
+                    additionalProperties:
+                        type: number
+                        format: double
+                rates:
+                    type: object
+                    additionalProperties:
+                        type: number
+                        format: double
+                netRevenues:
+                    type: object
+                    additionalProperties:
+                        type: number
+                        format: double
+        admin.report.v1.RptUser:
+            type: object
+            properties:
+                reportDate:
+                    type: string
+                    format: date-time
+                newUsers:
+                    type: string
+                newUserPlays:
+                    type: string
+                newUserDeposits:
+                    type: string
+                newDepositors:
+                    type: string
+                ret1:
+                    type: string
+                ret3:
+                    type: string
+                ret7:
+                    type: string
+                ret15:
+                    type: string
+                ret30:
+                    type: string
+                totalDepositAmountOfNewUsers:
+                    type: number
+                    format: double
+                totalDepositAmountOfNewDepositors:
+                    type: number
+                    format: double
+        admin.setting.v1.BindPublisherTargetRequest:
+            type: object
+            properties:
+                targetId:
+                    type: string
+                publisherCode:
+                    type: string
+        admin.setting.v1.BindPublisherTargetResponse:
+            type: object
+            properties:
+                success:
+                    type: boolean
+        admin.setting.v1.ConversionTargetItem:
+            type: object
+            properties:
+                id:
+                    type: string
+                platform:
+                    type: string
+                conversionId:
+                    type: string
+                accessToken:
+                    type: string
+                testCode:
+                    type: string
+                enabled:
+                    type: boolean
+                publisherCode:
+                    type: string
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
+        admin.setting.v1.CreateConversionTargetRequest:
+            type: object
+            properties:
+                platform:
+                    type: string
+                conversionId:
+                    type: string
+                accessToken:
+                    type: string
+                testCode:
+                    type: string
+        admin.setting.v1.CreateConversionTargetResponse:
+            type: object
+            properties:
+                target:
+                    $ref: '#/components/schemas/admin.setting.v1.ConversionTargetItem'
+        admin.setting.v1.DeleteConversionTargetResponse:
+            type: object
+            properties:
+                success:
+                    type: boolean
+        admin.setting.v1.ListConversionTargetsResponse:
+            type: object
+            properties:
+                targets:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/admin.setting.v1.ConversionTargetItem'
+        admin.setting.v1.ListPublisherBindingsResponse:
+            type: object
+            properties:
+                bindings:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/admin.setting.v1.PublisherBindingItem'
+        admin.setting.v1.PublisherBindingItem:
+            type: object
+            properties:
+                publisherCode:
+                    type: string
+                publisherName:
+                    type: string
+                boundTarget:
+                    $ref: '#/components/schemas/admin.setting.v1.ConversionTargetItem'
+        admin.setting.v1.ToggleConversionTargetRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                enabled:
+                    type: boolean
+        admin.setting.v1.ToggleConversionTargetResponse:
+            type: object
+            properties:
+                target:
+                    $ref: '#/components/schemas/admin.setting.v1.ConversionTargetItem'
+        admin.setting.v1.UnbindPublisherTargetRequest:
+            type: object
+            properties:
+                publisherCode:
+                    type: string
+        admin.setting.v1.UnbindPublisherTargetResponse:
+            type: object
+            properties:
+                success:
+                    type: boolean
+        admin.tag.v1.AssignGameTagRequest:
+            type: object
+            properties:
+                gameId:
+                    type: integer
+                    format: int32
+                tagId:
+                    type: integer
+                    format: int32
+        admin.tag.v1.AssignGameTagResponse:
+            type: object
+            properties: {}
+        admin.tag.v1.CreateTagRequest:
+            type: object
+            properties:
+                name:
+                    type: string
+                sortOrder:
+                    type: integer
+                    format: int32
+        admin.tag.v1.DeleteTagRequest:
+            type: object
+            properties:
+                tagId:
+                    type: integer
+                    format: int32
+        admin.tag.v1.DeleteTagResponse:
+            type: object
+            properties: {}
+        admin.tag.v1.ListTagsResponse:
+            type: object
+            properties:
+                tags:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/game.v1.Tag'
+        admin.tag.v1.RemoveGameTagRequest:
+            type: object
+            properties:
+                gameId:
+                    type: integer
+                    format: int32
+                tagId:
+                    type: integer
+                    format: int32
+        admin.tag.v1.RemoveGameTagResponse:
+            type: object
+            properties: {}
+        admin.tag.v1.UpdateTagRequest:
+            type: object
+            properties:
+                tagId:
+                    type: integer
+                    format: int32
+                name:
+                    type: string
+                sortOrder:
+                    type: integer
+                    format: int32
+        auth.v1.AppleLoginRequest:
+            type: object
+            properties:
+                token:
+                    type: string
+                name:
+                    type: string
+                    description: Optional display name from the first native authorization.
+                publisherCode:
+                    type: string
+                    description: Active publisher for the initial welcome gift. Omit for Unassigned.
+        auth.v1.AppleLoginResponse:
+            type: object
+            properties:
+                token:
+                    type: string
+                expiresAt:
+                    type: string
+                    format: date-time
+        auth.v1.CreateAppleLoginNonceRequest:
+            type: object
+            properties: {}
+        auth.v1.CreateAppleLoginNonceResponse:
+            type: object
+            properties:
+                nonce:
+                    type: string
+                    description: Pass this value verbatim as the nonce in the Apple authorization request.
+        auth.v1.GetLaunchUrlRequest:
+            type: object
+            properties:
+                gameId:
+                    type: string
+        auth.v1.GetLaunchUrlResponse:
+            type: object
+            properties:
+                content:
+                    type: string
+        auth.v1.GoogleLoginResponse:
+            type: object
+            properties:
+                token:
+                    type: string
+                expiresAt:
+                    type: string
+                    format: date-time
+        auth.v1.LinkGoogleRequest:
+            type: object
+            properties:
+                token:
+                    type: string
+        auth.v1.LinkGoogleResponse:
+            type: object
+            properties: {}
+        auth.v1.LoginRequest:
+            type: object
+            properties:
+                userName:
+                    type: string
+                password:
+                    type: string
+        auth.v1.LoginResponse:
+            type: object
+            properties:
+                token:
+                    type: string
+                expiresAt:
+                    type: string
+                    format: date-time
+        auth.v1.QuickPlayRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                publisherCode:
+                    type: string
+                    description: Active publisher for the initial welcome gift. Omit for Unassigned.
+        auth.v1.QuickPlayResponse:
+            type: object
+            properties:
+                token:
+                    type: string
+                id:
+                    type: string
+                expiresAt:
+                    type: string
+                    format: date-time
+        auth.v1.RegisterQuickPlayRequest:
+            type: object
+            properties:
+                userName:
+                    type: string
+                password:
+                    type: string
+        auth.v1.RegisterQuickPlayResponse:
+            type: object
+            properties: {}
+        auth.v1.RegisterRequest:
+            type: object
+            properties:
+                userName:
+                    type: string
+                password:
+                    type: string
+                publisherCode:
+                    type: string
+                    description: Active publisher for the initial welcome gift. Omit for Unassigned.
+        auth.v1.RegisterResponse:
+            type: object
+            properties:
+                token:
+                    type: string
+                expiresAt:
+                    type: string
+                    format: date-time
+        auth.v1.VerifySessionRequest:
+            type: object
+            properties:
+                traceId:
+                    type: string
+                operatorToken:
+                    type: string
+                secretKey:
+                    type: string
+                operatorPlayerSession:
+                    type: string
+                gameId:
+                    type: string
+                ip:
+                    type: string
+                customParameter:
+                    type: string
+                betType:
+                    type: integer
+                    format: int32
+        auth.v1.VerifySessionResponse:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/auth.v1.VerifySessionResponse_Data'
+                error:
+                    $ref: '#/components/schemas/auth.v1.VerifySessionResponse_Error'
+        auth.v1.VerifySessionResponse_Data:
+            type: object
+            properties:
+                playerName:
+                    type: string
+                nickname:
+                    type: string
+                currency:
+                    type: string
+        auth.v1.VerifySessionResponse_Error:
+            type: object
+            properties:
+                code:
+                    type: string
+                message:
+                    type: string
+        banner.v1.GetHomeBannersResponse:
+            type: object
+            properties:
+                homeTop:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/banner.v1.HomeBanner'
+                homePopup:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/banner.v1.HomeBanner'
+        banner.v1.HomeBanner:
+            type: object
+            properties:
+                id:
+                    type: string
+                imageUrl:
+                    type: string
+                destination:
+                    type: string
+                    description: deposit, withdraw, support, game or external.
+                gameId:
+                    type: integer
+                    format: int32
+                url:
+                    type: string
+        common.v1.Pagination:
+            type: object
+            properties:
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
+                total:
+                    type: integer
+                    format: int32
+        deposit.v1.ClaimDepositRequest:
+            type: object
+            properties:
+                tx:
+                    type: string
+        deposit.v1.ClaimDepositResponse:
+            type: object
+            properties: {}
+        deposit.v1.CreateDepositRequest:
+            type: object
+            properties:
+                tx:
+                    type: string
+                sender:
+                    type: string
+                receiver:
+                    type: string
+                fiatAmount:
+                    type: number
+                    format: double
+                channel:
+                    type: string
+        deposit.v1.CreateDepositResponse:
+            type: object
+            properties:
+                deposit:
+                    $ref: '#/components/schemas/deposit.v1.Deposit'
+        deposit.v1.Deposit:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                tx:
+                    type: string
+                sender:
+                    type: string
+                receiver:
+                    type: string
+                fiatAmount:
+                    type: number
+                    format: double
+                amount:
+                    type: number
+                    format: double
+                channel:
+                    type: string
+                claimed:
+                    type: boolean
+                tags:
+                    type: array
+                    items:
+                        type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        deposit.v1.GrantDepositRequest:
+            type: object
+            properties:
+                depositId:
+                    type: string
+                sid:
+                    type: string
+        deposit.v1.GrantDepositResponse:
+            type: object
+            properties: {}
+        deposit.v1.ListDepositsResponse:
+            type: object
+            properties:
+                deposits:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/deposit.v1.Deposit'
+                pagination:
+                    $ref: '#/components/schemas/deposit.v1.Pagination'
+        deposit.v1.NotifyDepositRequest:
+            type: object
+            properties:
+                tx:
+                    type: string
+                sender:
+                    type: string
+                receiver:
+                    type: string
+                fiatAmount:
+                    type: number
+                    format: double
+                channel:
+                    type: string
+        deposit.v1.NotifyDepositResponse:
+            type: object
+            properties: {}
+        deposit.v1.Pagination:
+            type: object
+            properties:
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
+                total:
+                    type: integer
+                    format: int32
+        game.v1.AvailableIcon:
+            type: object
+            properties:
+                normalizedName:
+                    type: string
+                folderName:
+                    type: string
+                webpFile:
+                    type: string
+                imageUrl:
+                    type: string
+                assignedGameId:
+                    type: integer
+                    format: int32
+                assignedGameName:
+                    type: string
+            description: |-
+                AvailableIcon represents one converted icon in the CDN, with its game
+                 assignment status (if any). When assigned_game_id is 0 the icon is not
+                 currently used by any game.
+        game.v1.Game:
+            type: object
+            properties:
+                gameId:
+                    type: integer
+                    format: int32
+                gameName:
+                    type: string
+                imageUrl:
+                    type: string
+                tags:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/game.v1.Tag'
+        game.v1.GameRecord:
+            type: object
+            properties:
+                id:
+                    type: string
+                provider:
+                    type: string
+                gameId:
+                    type: integer
+                    format: int32
+                gameName:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                releaseStatus:
+                    type: integer
+                    format: int32
+                enabled:
+                    type: boolean
+                imageUrl:
+                    type: string
+                generatedImageUrl:
+                    type: string
+                imageUrlOverride:
+                    type: string
+                lastSyncedAt:
+                    type: string
+                    format: date-time
+                imageSyncedAt:
+                    type: string
+                    format: date-time
+                syncError:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+                tags:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/game.v1.Tag'
+        game.v1.IconIngestStatus:
+            type: object
+            properties:
+                state:
+                    type: integer
+                    format: enum
+                phase:
+                    type: string
+                startedAt:
+                    type: string
+                    format: date-time
+                finishedAt:
+                    type: string
+                    format: date-time
+                totalIcons:
+                    type: integer
+                    format: int32
+                iconsProcessed:
+                    type: integer
+                    format: int32
+                iconsConverted:
+                    type: integer
+                    format: int32
+                iconsSkipped:
+                    type: integer
+                    format: int32
+                iconsFailed:
+                    type: integer
+                    format: int32
+                error:
+                    type: string
+            description: IconIngestStatus is the live snapshot of an icon ingest operation.
+        game.v1.IconMapping:
+            type: object
+            properties:
+                gameId:
+                    type: integer
+                    format: int32
+                gameName:
+                    type: string
+                folderName:
+                    type: string
+                imageUrl:
+                    type: string
+                matched:
+                    type: boolean
+            description: IconMapping represents one game-to-icon match result.
+        game.v1.IngestGameIconsRequest:
+            type: object
+            properties: {}
+            description: |-
+                IngestGameIconsRequest is the empty proto body for the icon ZIP ingest
+                 endpoint. The actual ZIP file arrives as multipart/form-data in the HTTP
+                 request body; ctx.Bind skips non-JSON bodies so the proto message stays
+                 empty. The service reads the raw *http.Request from the transport context.
+        game.v1.IngestGameIconsResponse:
+            type: object
+            properties:
+                started:
+                    type: boolean
+            description: |-
+                IngestGameIconsResponse acknowledges that async icon processing has started.
+                 Poll GetIconIngestStatus for progress.
+        game.v1.ListAdminGamesResponse:
+            type: object
+            properties:
+                games:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/game.v1.GameRecord'
+                pagination:
+                    $ref: '#/components/schemas/common.v1.Pagination'
+        game.v1.ListAvailableIconsResponse:
+            type: object
+            properties:
+                total:
+                    type: integer
+                    format: int32
+                matched:
+                    type: integer
+                    format: int32
+                unmatched:
+                    type: integer
+                    format: int32
+                matchedIcons:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/game.v1.AvailableIcon'
+                unmatchedIcons:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/game.v1.AvailableIcon'
+            description: |-
+                ListAvailableIconsResponse splits icons into matched (assigned to a game)
+                 and unmatched (available for manual assignment) slices.
+        game.v1.ListGamesResponse:
+            type: object
+            properties:
+                games:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/game.v1.Game'
+                pagination:
+                    $ref: '#/components/schemas/common.v1.Pagination'
+        game.v1.MapGameIconsRequest:
+            type: object
+            properties: {}
+        game.v1.MapGameIconsResponse:
+            type: object
+            properties:
+                gamesMatched:
+                    type: integer
+                    format: int32
+                gamesUnmatched:
+                    type: integer
+                    format: int32
+                unmatchedGameNames:
+                    type: array
+                    items:
+                        type: string
+                mappings:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/game.v1.IconMapping'
+        game.v1.RefreshGameCatalogRequest:
+            type: object
+            properties: {}
+            description: |-
+                RefreshGameCatalogRequest is the empty body for POST /api/v1/admin/games/refresh.
+                 All inputs come from server config (provider, URLs, language id) — the
+                 download URL is derived ONLY from the trusted PGSoft response (spec §15), so
+                 the request intentionally carries nothing.
+        game.v1.RefreshGameCatalogResponse:
+            type: object
+            properties:
+                started:
+                    type: boolean
+            description: |-
+                RefreshGameCatalogResponse is the immediate ack returned when a refresh is
+                 started. The refresh itself runs in a detached background goroutine; the
+                 caller polls GetGameCatalogRefreshStatus for progress and the final summary
+                 (spec: async refresh). started is always true on a 200 — a concurrent
+                 refresh surfaces as HTTP 409 before this response is built.
+        game.v1.RefreshStatus:
+            type: object
+            properties:
+                state:
+                    type: integer
+                    format: enum
+                phase:
+                    type: string
+                startedAt:
+                    type: string
+                    format: date-time
+                finishedAt:
+                    type: string
+                    format: date-time
+                totalGames:
+                    type: integer
+                    format: int32
+                activeGames:
+                    type: integer
+                    format: int32
+                metadataCreated:
+                    type: integer
+                    format: int32
+                metadataUpdated:
+                    type: integer
+                    format: int32
+                imagesProcessed:
+                    type: integer
+                    format: int32
+                imagesDownloaded:
+                    type: integer
+                    format: int32
+                imagesUpdated:
+                    type: integer
+                    format: int32
+                imagesFailed:
+                    type: integer
+                    format: int32
+                failedGameIds:
+                    type: array
+                    items:
+                        type: integer
+                        format: int32
+                error:
+                    type: string
+            description: |-
+                RefreshStatus is the live snapshot of a catalog refresh, returned by the
+                 polling endpoint. All count fields are monotonically updated as the refresh
+                 progresses; when state == COMPLETED the counts are authoritative and match
+                 the final RefreshResult. failed_game_ids is appended to concurrently as
+                 per-game failures occur (spec §16) and is stable only at terminal state.
+        game.v1.Tag:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    format: int32
+                name:
+                    type: string
+                slug:
+                    type: string
+                sortOrder:
+                    type: integer
+                    format: int32
+        game.v1.ToggleGamesRequest:
+            type: object
+            properties:
+                gameIds:
+                    type: array
+                    items:
+                        type: integer
+                        format: int32
+                enabled:
+                    type: boolean
+            description: ToggleGamesRequest enables or disables a batch of games in one call.
+        game.v1.ToggleGamesResponse:
+            type: object
+            properties:
+                updated:
+                    type: integer
+                    format: int32
+        game.v1.UpdateGameIconRequest:
+            type: object
+            properties:
+                gameId:
+                    type: integer
+                    format: int32
+                imageUrl:
+                    type: string
+            description: |-
+                UpdateGameIconRequest sets the icon for a single game. An empty image_url
+                 clears the override, falling back to the auto-matched generated_image_url.
+        iap.v1.RedeemApplePurchaseRequest:
+            type: object
+            properties:
+                receipt:
+                    type: string
+                    description: Signed StoreKit 2 transaction JWS (Unity OrderInfo.Apple.jwsRepresentation).
+        iap.v1.RedeemApplePurchaseResponse:
+            type: object
+            properties:
+                creditedAmount:
+                    type: string
+                purchaseId:
+                    type: string
+        iap.v1.RedeemGooglePurchaseRequest:
+            type: object
+            properties:
+                receipt:
+                    type: string
+                    description: Raw Google purchase JSON or the complete Unity IAP receipt JSON.
+        iap.v1.RedeemGooglePurchaseResponse:
+            type: object
+            properties:
+                creditedAmount:
+                    type: string
+                purchaseId:
+                    type: string
+        mail.v1.ClaimMailResponse:
+            type: object
+            properties:
+                amount:
+                    type: number
+                    format: double
+        mail.v1.CreateMailRequest:
+            type: object
+            properties:
+                userId:
+                    type: string
+                title:
+                    type: string
+                content:
+                    type: string
+                amount:
+                    type: number
+                    format: double
+        mail.v1.CreateMailResponse:
+            type: object
+            properties: {}
+        mail.v1.DeleteMailResponse:
+            type: object
+            properties: {}
+        mail.v1.DeleteMailsRequest:
+            type: object
+            properties:
+                ids:
+                    type: array
+                    items:
+                        type: string
+        mail.v1.DeleteMailsResponse:
+            type: object
+            properties: {}
+        mail.v1.GetMailsResponse:
+            type: object
+            properties:
+                mails:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/mail.v1.Mail'
+                pagination:
+                    $ref: '#/components/schemas/mail.v1.Pagination'
+        mail.v1.GetMyMailResponse:
+            type: object
+            properties:
+                mails:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/mail.v1.MailLite'
+                pagination:
+                    $ref: '#/components/schemas/mail.v1.Pagination'
+        mail.v1.Mail:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                title:
+                    type: string
+                content:
+                    type: string
+                amount:
+                    type: number
+                    format: double
+                isClaimed:
+                    type: boolean
+                isDeleted:
+                    type: boolean
+                isRead:
+                    type: boolean
+                type:
+                    type: integer
+                    format: enum
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        mail.v1.MailLite:
+            type: object
+            properties:
+                id:
+                    type: string
+                title:
+                    type: string
+                content:
+                    type: string
+                amount:
+                    type: number
+                    format: double
+                isClaimed:
+                    type: boolean
+                isRead:
+                    type: boolean
+                createdAt:
+                    type: string
+                    format: date-time
+        mail.v1.Pagination:
+            type: object
+            properties:
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
+                total:
+                    type: integer
+                    format: int32
+        mail.v1.ReadMailResponse:
+            type: object
+            properties: {}
+        pgsoft.cash.v1.BalanceAdjustmentRequest:
+            type: object
+            properties:
+                operatorToken:
+                    type: string
+                secretKey:
+                    type: string
+                playerName:
+                    type: string
+                currencyCode:
+                    type: string
+                transferAmount:
+                    type: number
+                    format: double
+                realTransferAmount:
+                    type: number
+                    format: double
+                adjustmentId:
+                    type: string
+                adjustmentTransactionId:
+                    type: string
+                adjustmentTime:
+                    type: string
+                transactionType:
+                    type: string
+                betType:
+                    type: integer
+                    format: int32
+                promotionId:
+                    type: integer
+                    format: int32
+                promotionType:
+                    type: integer
+                    format: int32
+                remark:
+                    type: string
+        pgsoft.cash.v1.BalanceAdjustmentResponse:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/pgsoft.cash.v1.BalanceAdjustmentResponse_Data'
+                error:
+                    $ref: '#/components/schemas/pgsoft.cash.v1.Error'
+        pgsoft.cash.v1.BalanceAdjustmentResponse_Data:
+            type: object
+            properties:
+                adjustAmount:
+                    type: number
+                    format: double
+                balanceBefore:
+                    type: number
+                    format: double
+                balanceAfter:
+                    type: number
+                    format: double
+                updatedTime:
+                    type: number
+                    format: double
+                realTransferAmount:
+                    type: number
+                    format: double
+        pgsoft.cash.v1.BetPayoutRequest:
+            type: object
+            properties:
+                traceId:
+                    type: string
+                operatorToken:
+                    type: string
+                secretKey:
+                    type: string
+                operatorPlayerSession:
+                    type: string
+                playerName:
+                    type: string
+                gameId:
+                    type: integer
+                    format: int32
+                parentBetId:
+                    type: string
+                betId:
+                    type: string
+                currencyCode:
+                    type: string
+                betAmount:
+                    type: number
+                    format: double
+                winAmount:
+                    type: number
+                    format: double
+                transferAmount:
+                    type: number
+                    format: double
+                realTransferAmount:
+                    type: number
+                    format: double
+                transactionId:
+                    type: string
+                walletType:
+                    type: string
+                betType:
+                    type: integer
+                    format: int32
+                platform:
+                    type: string
+                createTime:
+                    type: string
+                updatedTime:
+                    type: string
+                isValidateBet:
+                    type: boolean
+                isAdjustment:
+                    type: boolean
+                isParentZeroStake:
+                    type: boolean
+                isFeature:
+                    type: boolean
+                isFeatureKey:
+                    type: boolean
+                isEndRound:
+                    type: boolean
+                freeGameTransactionId:
+                    type: string
+                freeGameName:
+                    type: string
+                freeGameId:
+                    type: integer
+                    format: int32
+                isMinusCount:
+                    type: boolean
+                bonusTransactionId:
+                    type: string
+                bonusName:
+                    type: string
+                bonusId:
+                    type: string
+                bonusBalanceAmount:
+                    type: number
+                    format: double
+                bonusRatioAmount:
+                    type: number
+                    format: double
+        pgsoft.cash.v1.BetPayoutResponse:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/pgsoft.cash.v1.BetPayoutResponse_Data'
+                error:
+                    $ref: '#/components/schemas/pgsoft.cash.v1.Error'
+        pgsoft.cash.v1.BetPayoutResponse_Data:
+            type: object
+            properties:
+                currencyCode:
+                    type: string
+                balanceAmount:
+                    type: number
+                    format: double
+                updatedTime:
+                    type: number
+                    format: double
+                realTransferAmount:
+                    type: number
+                    format: double
+        pgsoft.cash.v1.Error:
+            type: object
+            properties:
+                code:
+                    type: string
+                message:
+                    type: string
+        pgsoft.cash.v1.GetPlayerWalletRequest:
+            type: object
+            properties:
+                traceId:
+                    type: string
+                operatorToken:
+                    type: string
+                secretKey:
+                    type: string
+                playerName:
+                    type: string
+                operatorPlayerSession:
+                    type: string
+                gameId:
+                    type: integer
+                    format: int32
+        pgsoft.cash.v1.GetPlayerWalletResponse:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/pgsoft.cash.v1.GetPlayerWalletResponse_Data'
+                error:
+                    $ref: '#/components/schemas/pgsoft.cash.v1.Error'
+        pgsoft.cash.v1.GetPlayerWalletResponse_Data:
+            type: object
+            properties:
+                currencyCode:
+                    type: string
+                balanceAmount:
+                    type: number
+                    format: double
+                updatedTime:
+                    type: number
+                    format: double
+        pgsoft.cash.v1.UpdateBetDetailRequest:
+            type: object
+            properties:
+                operatorToken:
+                    type: string
+                secretKey:
+                    type: string
+                betDetails:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/pgsoft.cash.v1.UpdateBetDetailRequest_BetDetail'
+                updatedTime:
+                    type: string
+        pgsoft.cash.v1.UpdateBetDetailRequest_BetDetail:
+            type: object
+            properties:
+                betId:
+                    type: string
+                endTime:
+                    type: string
+        pgsoft.cash.v1.UpdateBetDetailResponse:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/pgsoft.cash.v1.UpdateBetDetailResponse_Data'
+                error:
+                    $ref: '#/components/schemas/pgsoft.cash.v1.Error'
+        pgsoft.cash.v1.UpdateBetDetailResponse_Data:
+            type: object
+            properties:
+                isSuccess:
+                    type: boolean
+        setting.v1.Cashback_Tier:
+            type: object
+            properties:
+                deposit:
+                    type: string
+                lostRatio:
+                    type: number
+                    format: double
+                cashbackRatio:
+                    type: number
+                    format: double
+        setting.v1.Cashback_Tiers:
+            type: object
+            properties:
+                tiers:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/setting.v1.Cashback_Tier'
+        setting.v1.ChannelConfig:
+            type: object
+            properties:
+                enabled:
+                    type: boolean
+                pixelId:
+                    type: string
+                accessToken:
+                    type: string
+                testEventCode:
+                    type: string
+                apiVersion:
+                    type: string
+        setting.v1.DepositAccount:
+            type: object
+            properties:
+                name:
+                    type: string
+                number:
+                    type: string
+        setting.v1.DepositChannel:
+            type: object
+            properties:
+                accounts:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/setting.v1.DepositAccount'
+                amounts:
+                    type: array
+                    items:
+                        type: string
+        setting.v1.EventToggle:
+            type: object
+            properties:
+                sendToFacebook:
+                    type: boolean
+                sendToTiktok:
+                    type: boolean
+        setting.v1.GetAllSettingsResponse:
+            type: object
+            properties:
+                settings:
+                    $ref: '#/components/schemas/setting.v1.Settings'
+        setting.v1.GetLiveChatSettingsResponse:
+            type: object
+            properties:
+                liveChatEnabled:
+                    type: boolean
+                liveChatUrl:
+                    type: string
+                liveChatInboxId:
+                    type: string
+        setting.v1.GetSettingsResponse:
+            type: object
+            properties:
+                minBalance:
+                    type: string
+                depositChannels:
+                    type: object
+                    additionalProperties:
+                        $ref: '#/components/schemas/setting.v1.DepositChannel'
+                withdrawChannels:
+                    type: object
+                    additionalProperties:
+                        $ref: '#/components/schemas/setting.v1.WithdrawChannel'
+                withdrawRate:
+                    type: number
+                    format: double
+                depositRate:
+                    type: number
+                    format: double
+                countryAlpha2Code:
+                    type: string
+                minDepositAmount:
+                    type: string
+                maxDepositAmount:
+                    type: string
+                minWithdrawAmount:
+                    type: string
+                maxWithdrawAmount:
+                    type: string
+                vips:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/setting.v1.Vip'
+                socialLinks:
+                    type: object
+                    additionalProperties:
+                        type: string
+                supportLinks:
+                    type: object
+                    additionalProperties:
+                        type: string
+                showShop:
+                    type: boolean
+                iapShopPackages:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/setting.v1.IAPShopPackage'
+                liveChatEnabled:
+                    type: boolean
+                liveChatUrl:
+                    type: string
+                liveChatInboxId:
+                    type: string
+        setting.v1.GetTrackingCapiSettingsResponse:
+            type: object
+            properties:
+                settings:
+                    $ref: '#/components/schemas/setting.v1.TrackingCapiSettings'
+        setting.v1.IAPShopPackage:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    format: int32
+                priceCents:
+                    type: string
+                creditAmount:
+                    type: string
+                googleProductId:
+                    type: string
+        setting.v1.SetAutoApproveThresholdRequest:
+            type: object
+            properties:
+                autoApproveThreshold:
+                    type: string
+        setting.v1.SetAutoApproveThresholdResponse:
+            type: object
+            properties:
+                autoApproveThreshold:
+                    type: string
+        setting.v1.SetCashbackRequest:
+            type: object
+            properties:
+                cashback:
+                    $ref: '#/components/schemas/setting.v1.Settings_Cashback'
+        setting.v1.SetCashbackResponse:
+            type: object
+            properties:
+                cashback:
+                    $ref: '#/components/schemas/setting.v1.Settings_Cashback'
+        setting.v1.SetCountryAlpha2CodeRequest:
+            type: object
+            properties:
+                countryAlpha2Code:
+                    type: string
+        setting.v1.SetCountryAlpha2CodeResponse:
+            type: object
+            properties:
+                countryAlpha2Code:
+                    type: string
+        setting.v1.SetDepositChannelsRequest:
+            type: object
+            properties:
+                depositChannels:
+                    type: object
+                    additionalProperties:
+                        $ref: '#/components/schemas/setting.v1.DepositChannel'
+        setting.v1.SetDepositChannelsResponse:
+            type: object
+            properties:
+                depositChannels:
+                    type: object
+                    additionalProperties:
+                        $ref: '#/components/schemas/setting.v1.DepositChannel'
+        setting.v1.SetDepositRateRequest:
+            type: object
+            properties:
+                depositRate:
+                    type: number
+                    format: double
+        setting.v1.SetDepositRateResponse:
+            type: object
+            properties:
+                depositRate:
+                    type: number
+                    format: double
+        setting.v1.SetFirstDepositBonusRequest:
+            type: object
+            properties:
+                firstDepositBonus:
+                    $ref: '#/components/schemas/setting.v1.Settings_FirstDepositBonus'
+        setting.v1.SetFirstDepositBonusResponse:
+            type: object
+            properties:
+                firstDepositBonus:
+                    $ref: '#/components/schemas/setting.v1.Settings_FirstDepositBonus'
+        setting.v1.SetIAPShopPackagesRequest:
+            type: object
+            properties:
+                iapShopPackages:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/setting.v1.IAPShopPackage'
+                publisherCode:
+                    type: string
+        setting.v1.SetIAPShopPackagesResponse:
+            type: object
+            properties: {}
+        setting.v1.SetIAPWithdrawalModeRequest:
+            type: object
+            properties:
+                iapWithdrawalMode:
+                    type: string
+        setting.v1.SetIAPWithdrawalModeResponse:
+            type: object
+            properties: {}
+        setting.v1.SetLiveChatRequest:
+            type: object
+            properties:
+                publisherCode:
+                    type: string
+                liveChatEnabled:
+                    type: boolean
+                liveChatUrl:
+                    type: string
+                liveChatInboxId:
+                    type: string
+        setting.v1.SetLiveChatResponse:
+            type: object
+            properties: {}
+        setting.v1.SetMaxDepositAmountRequest:
+            type: object
+            properties:
+                maxDepositAmount:
+                    type: string
+        setting.v1.SetMaxDepositAmountResponse:
+            type: object
+            properties:
+                maxDepositAmount:
+                    type: string
+        setting.v1.SetMaxWithdrawAmountRequest:
+            type: object
+            properties:
+                maxWithdrawAmount:
+                    type: string
+        setting.v1.SetMaxWithdrawAmountResponse:
+            type: object
+            properties:
+                maxWithdrawAmount:
+                    type: string
+        setting.v1.SetMaxWithdrawRetryRequest:
+            type: object
+            properties:
+                maxWithdrawRetry:
+                    type: string
+        setting.v1.SetMaxWithdrawRetryResponse:
+            type: object
+            properties:
+                maxWithdrawRetry:
+                    type: string
+        setting.v1.SetMinBalanceRequest:
+            type: object
+            properties:
+                minBalance:
+                    type: string
+        setting.v1.SetMinBalanceResponse:
+            type: object
+            properties:
+                minBalance:
+                    type: string
+        setting.v1.SetMinDepositAmountRequest:
+            type: object
+            properties:
+                minDepositAmount:
+                    type: string
+        setting.v1.SetMinDepositAmountResponse:
+            type: object
+            properties:
+                minDepositAmount:
+                    type: string
+        setting.v1.SetMinWithdrawAmountRequest:
+            type: object
+            properties:
+                minWithdrawAmount:
+                    type: string
+        setting.v1.SetMinWithdrawAmountResponse:
+            type: object
+            properties:
+                minWithdrawAmount:
+                    type: string
+        setting.v1.SetNewAccountGiftRequest:
+            type: object
+            properties:
+                publisherCode:
+                    type: string
+                newAccountGift:
+                    type: string
+        setting.v1.SetNewAccountGiftResponse:
+            type: object
+            properties:
+                newAccountGift:
+                    type: string
+        setting.v1.SetRequiredBetModifierRequest:
+            type: object
+            properties:
+                requiredBetModifier:
+                    $ref: '#/components/schemas/setting.v1.Settings_RequiredBetModifier'
+        setting.v1.SetRequiredBetModifierResponse:
+            type: object
+            properties:
+                requiredBetModifier:
+                    $ref: '#/components/schemas/setting.v1.Settings_RequiredBetModifier'
+        setting.v1.SetShareRevenueRatesRequest:
+            type: object
+            properties:
+                shareRevenueRates:
+                    type: object
+                    additionalProperties:
+                        type: number
+                        format: double
+        setting.v1.SetShareRevenueRatesResponse:
+            type: object
+            properties:
+                shareRevenueRates:
+                    type: object
+                    additionalProperties:
+                        type: number
+                        format: double
+        setting.v1.SetShowShopRequest:
+            type: object
+            properties:
+                showShop:
+                    type: boolean
+                publisherCode:
+                    type: string
+        setting.v1.SetShowShopResponse:
+            type: object
+            properties: {}
+        setting.v1.SetSocialLinksRequest:
+            type: object
+            properties:
+                socialLinks:
+                    type: object
+                    additionalProperties:
+                        type: string
+        setting.v1.SetSocialLinksResponse:
+            type: object
+            properties:
+                socialLinks:
+                    type: object
+                    additionalProperties:
+                        type: string
+        setting.v1.SetSupportLinksRequest:
+            type: object
+            properties:
+                supportLinks:
+                    type: object
+                    additionalProperties:
+                        type: string
+        setting.v1.SetSupportLinksResponse:
+            type: object
+            properties:
+                supportLinks:
+                    type: object
+                    additionalProperties:
+                        type: string
+        setting.v1.SetTrackingCapiSettingsRequest:
+            type: object
+            properties:
+                settings:
+                    $ref: '#/components/schemas/setting.v1.TrackingCapiSettings'
+        setting.v1.SetTrackingCapiSettingsResponse:
+            type: object
+            properties:
+                settings:
+                    $ref: '#/components/schemas/setting.v1.TrackingCapiSettings'
+        setting.v1.SetVipsRequest:
+            type: object
+            properties:
+                vips:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/setting.v1.Vip'
+        setting.v1.SetVipsResponse:
+            type: object
+            properties:
+                vips:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/setting.v1.Vip'
+        setting.v1.SetWithdrawChannelsRequest:
+            type: object
+            properties:
+                withdrawChannels:
+                    type: object
+                    additionalProperties:
+                        $ref: '#/components/schemas/setting.v1.WithdrawChannel'
+        setting.v1.SetWithdrawChannelsResponse:
+            type: object
+            properties:
+                withdrawChannels:
+                    type: object
+                    additionalProperties:
+                        $ref: '#/components/schemas/setting.v1.WithdrawChannel'
+        setting.v1.SetWithdrawRateRequest:
+            type: object
+            properties:
+                withdrawRate:
+                    type: number
+                    format: double
+        setting.v1.SetWithdrawRateResponse:
+            type: object
+            properties:
+                withdrawRate:
+                    type: number
+                    format: double
+        setting.v1.Settings:
+            type: object
+            properties:
+                newAccountGift:
+                    type: string
+                minBalance:
+                    type: string
+                depositChannels:
+                    type: object
+                    additionalProperties:
+                        $ref: '#/components/schemas/setting.v1.DepositChannel'
+                withdrawChannels:
+                    type: object
+                    additionalProperties:
+                        $ref: '#/components/schemas/setting.v1.WithdrawChannel'
+                withdrawRate:
+                    type: number
+                    format: double
+                depositRate:
+                    type: number
+                    format: double
+                countryAlpha2Code:
+                    type: string
+                minDepositAmount:
+                    type: string
+                maxDepositAmount:
+                    type: string
+                minWithdrawAmount:
+                    type: string
+                maxWithdrawAmount:
+                    type: string
+                autoApproveThreshold:
+                    type: string
+                vips:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/setting.v1.Vip'
+                socialLinks:
+                    type: object
+                    additionalProperties:
+                        type: string
+                supportLinks:
+                    type: object
+                    additionalProperties:
+                        type: string
+                firstDepositBonus:
+                    $ref: '#/components/schemas/setting.v1.Settings_FirstDepositBonus'
+                maxWithdrawRetry:
+                    type: string
+                shareRevenueRates:
+                    type: object
+                    additionalProperties:
+                        type: number
+                        format: double
+                requiredBetModifier:
+                    $ref: '#/components/schemas/setting.v1.Settings_RequiredBetModifier'
+                cashback:
+                    $ref: '#/components/schemas/setting.v1.Settings_Cashback'
+                trackingCapi:
+                    $ref: '#/components/schemas/setting.v1.TrackingCapiSettings'
+                showShop:
+                    type: boolean
+                iapShopPackages:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/setting.v1.IAPShopPackage'
+                iapWithdrawalMode:
+                    type: string
+                liveChatEnabled:
+                    type: boolean
+                liveChatUrl:
+                    type: string
+                liveChatInboxId:
+                    type: string
+                liveChatKeyMissing:
+                    type: boolean
+        setting.v1.Settings_Cashback:
+            type: object
+            properties:
+                byVip:
+                    type: object
+                    additionalProperties:
+                        $ref: '#/components/schemas/setting.v1.Cashback_Tiers'
+        setting.v1.Settings_FirstDepositBonus:
+            type: object
+            properties:
+                bps:
+                    type: string
+                cap:
+                    type: string
+        setting.v1.Settings_RequiredBetModifier:
+            type: object
+            properties:
+                deposit:
+                    type: integer
+                    format: int32
+                refund:
+                    type: integer
+                    format: int32
+                promotion:
+                    type: integer
+                    format: int32
+                cashback:
+                    type: integer
+                    format: int32
+                other:
+                    type: integer
+                    format: int32
+        setting.v1.TrackingCapiSettings:
+            type: object
+            properties:
+                facebook:
+                    $ref: '#/components/schemas/setting.v1.ChannelConfig'
+                tiktok:
+                    $ref: '#/components/schemas/setting.v1.ChannelConfig'
+                events:
+                    type: object
+                    additionalProperties:
+                        $ref: '#/components/schemas/setting.v1.EventToggle'
+        setting.v1.Vip:
+            type: object
+            properties:
+                level:
+                    type: string
+                totalDeposit:
+                    type: string
+                totalBet:
+                    type: string
+        setting.v1.WithdrawChannel:
+            type: object
+            properties:
+                amounts:
+                    type: array
+                    items:
+                        type: string
+        tracking.v1.Attribution:
+            type: object
+            properties:
+                userId:
+                    type: string
+                utmSource:
+                    type: string
+                utmMedium:
+                    type: string
+                utmCampaign:
+                    type: string
+                utmContent:
+                    type: string
+                utmTerm:
+                    type: string
+                affiliateKind:
+                    type: integer
+                    format: enum
+                affiliateValue:
+                    type: string
+                subId:
+                    type: string
+                referrer:
+                    type: string
+                landingPage:
+                    type: string
+                platform:
+                    type: integer
+                    format: enum
+                fbp:
+                    type: string
+                fbc:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                publisherCode:
+                    type: string
+                ttclid:
+                    type: string
+                ttp:
+                    type: string
+            description: |-
+                Attribution echoes the stored first-write-won row. Server-captured
+                 client_ip / client_user_agent are intentionally not echoed.
+        tracking.v1.InstallAppRequest:
+            type: object
+            properties:
+                platform:
+                    type: integer
+                    format: enum
+                publisherCode:
+                    type: string
+                eventId:
+                    type: string
+                eventTime:
+                    type: string
+                fbclid:
+                    type: string
+                fbp:
+                    type: string
+                ttclid:
+                    type: string
+                ttp:
+                    type: string
+                appVersion:
+                    type: string
+                osVersion:
+                    type: string
+        tracking.v1.InstallAppResponse:
+            type: object
+            properties:
+                eventId:
+                    type: string
+                recorded:
+                    type: boolean
+        tracking.v1.ListPublishersResponse:
+            type: object
+            properties:
+                publishers:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/tracking.v1.Publisher'
+        tracking.v1.Publisher:
+            type: object
+            properties:
+                code:
+                    type: string
+                name:
+                    type: string
+        tracking.v1.ReportEventRequest:
+            type: object
+            properties:
+                eventName:
+                    type: string
+                eventId:
+                    type: string
+                eventTime:
+                    type: string
+                eventSourceUrl:
+                    type: string
+                platform:
+                    type: integer
+                    format: enum
+                fbclid:
+                    type: string
+                fbp:
+                    type: string
+                ttclid:
+                    type: string
+                ttp:
+                    type: string
+                value:
+                    type: number
+                    format: double
+                currency:
+                    type: string
+                customDataJson:
+                    type: string
+                appVersion:
+                    type: string
+                osVersion:
+                    type: string
+        tracking.v1.ReportEventResponse:
+            type: object
+            properties:
+                eventId:
+                    type: string
+                recorded:
+                    type: boolean
+        tracking.v1.SaveAttributesRequest:
+            type: object
+            properties:
+                utmSource:
+                    type: string
+                utmMedium:
+                    type: string
+                utmCampaign:
+                    type: string
+                utmContent:
+                    type: string
+                utmTerm:
+                    type: string
+                affiliateId:
+                    type: string
+                    description: |-
+                        Either a referring player's SID (all digits) or a partner code
+                         (alphanumeric). Server-validated; unmatched values resolve to NONE.
+                subId:
+                    type: string
+                referrer:
+                    type: string
+                landingPage:
+                    type: string
+                platform:
+                    type: integer
+                    format: enum
+                fbclid:
+                    type: string
+                    description: |-
+                        Stored server-formatted as fbc ("fb.1.<epoch-ms>.<fbclid>", case
+                         preserved); the raw fbclid is never relayed to Meta.
+                fbp:
+                    type: string
+                    description: _fbp cookie value ("fb.1.<ms>.<random>"), stored as given.
+                publisherCode:
+                    type: string
+                    description: |-
+                        Optional app publisher code. Empty means unassigned. A non-empty code is
+                         accepted only when active on the first attribution write.
+                ttclid:
+                    type: string
+                ttp:
+                    type: string
+                osVersion:
+                    type: string
+            description: |-
+                SaveAttributesRequest carries the accept-list acquisition parameters
+                 (boundary doc §3.1). All fields are first-write-only server-side; later
+                 calls are idempotent no-ops. gclid/ttclid/click_id/device ids are
+                 deliberately not accepted.
+        tracking.v1.SaveAttributesResponse:
+            type: object
+            properties:
+                attribution:
+                    $ref: '#/components/schemas/tracking.v1.Attribution'
+                pendingEventIds:
+                    type: array
+                    items:
+                        type: string
+                    description: 'Deprecated: In unified CAPI, client-side pixel pairing is no longer used.'
+        user.v1.BanUserRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        user.v1.BanUserResponse:
+            type: object
+            properties: {}
+        user.v1.GetLibreDeskTokenRequest:
+            type: object
+            properties: {}
+        user.v1.GetLibreDeskTokenResponse:
+            type: object
+            properties:
+                token:
+                    type: string
+        user.v1.GetMyUserResponse:
+            type: object
+            properties:
+                user:
+                    $ref: '#/components/schemas/user.v1.UserProfile'
+        user.v1.ListUsersResponse:
+            type: object
+            properties:
+                users:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/user.v1.User'
+                pagination:
+                    $ref: '#/components/schemas/common.v1.Pagination'
+        user.v1.MakeAdminRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        user.v1.MakeAdminResponse:
+            type: object
+            properties: {}
+        user.v1.MakeCSRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        user.v1.MakeCSResponse:
+            type: object
+            properties: {}
+        user.v1.MakePartnerRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        user.v1.MakePartnerResponse:
+            type: object
+            properties: {}
+        user.v1.RemoveAdminRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        user.v1.RemoveAdminResponse:
+            type: object
+            properties: {}
+        user.v1.ResetUserPasswordRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        user.v1.ResetUserPasswordResponse:
+            type: object
+            properties:
+                password:
+                    type: string
+        user.v1.SuspendUserRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        user.v1.SuspendUserResponse:
+            type: object
+            properties: {}
+        user.v1.UnbanUserRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        user.v1.UnbanUserResponse:
+            type: object
+            properties: {}
+        user.v1.User:
+            type: object
+            properties:
+                id:
+                    type: string
+                sid:
+                    type: string
+                userName:
+                    type: string
+                name:
+                    type: string
+                email:
+                    type: string
+                balance:
+                    type: number
+                    format: double
+                currency:
+                    type: string
+                deposit:
+                    type: number
+                    format: double
+                withdraw:
+                    type: number
+                    format: double
+                bet:
+                    type: number
+                    format: double
+                requiredBet:
+                    type: number
+                    format: double
+                effectiveBet:
+                    type: number
+                    format: double
+                official:
+                    type: boolean
+                status:
+                    type: integer
+                    format: enum
+                vipLevel:
+                    type: integer
+                    format: int32
+                role:
+                    type: integer
+                    format: enum
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        user.v1.UserProfile:
+            type: object
+            properties:
+                sid:
+                    type: string
+                name:
+                    type: string
+                email:
+                    type: string
+                balance:
+                    type: number
+                    format: double
+                currency:
+                    type: string
+                totalDeposit:
+                    type: number
+                    format: double
+                totalBet:
+                    type: number
+                    format: double
+                requiredBet:
+                    type: number
+                    format: double
+                official:
+                    type: boolean
+                vipLevel:
+                    type: integer
+                    format: int32
+        withdraw.v1.ApproveWithdrawalRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        withdraw.v1.ApproveWithdrawalResponse:
+            type: object
+            properties: {}
+        withdraw.v1.GetJobRequest:
+            type: object
+            properties:
+                channel:
+                    type: string
+                balance:
+                    type: number
+                    format: double
+        withdraw.v1.GetJobResponse:
+            type: object
+            properties:
+                withdrawals:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/withdraw.v1.Withdrawal'
+        withdraw.v1.GetMyWithdrawalsResponse:
+            type: object
+            properties:
+                withdrawals:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/withdraw.v1.WithdrawalLite'
+                pagination:
+                    $ref: '#/components/schemas/withdraw.v1.Pagination'
+        withdraw.v1.ListWithdrawalsResponse:
+            type: object
+            properties:
+                withdrawals:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/withdraw.v1.Withdrawal'
+                pagination:
+                    $ref: '#/components/schemas/withdraw.v1.Pagination'
+        withdraw.v1.NotifyJobRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                tx:
+                    type: string
+                sender:
+                    type: string
+                success:
+                    type: boolean
+        withdraw.v1.NotifyJobResponse:
+            type: object
+            properties: {}
+        withdraw.v1.Pagination:
+            type: object
+            properties:
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
+                total:
+                    type: integer
+                    format: int32
+        withdraw.v1.RejectWithdrawalRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        withdraw.v1.RejectWithdrawalResponse:
+            type: object
+            properties: {}
+        withdraw.v1.SetAsCompletedRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                tx:
+                    type: string
+                sender:
+                    type: string
+        withdraw.v1.SetAsCompletedResponse:
+            type: object
+            properties: {}
+        withdraw.v1.SetAsFailedRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        withdraw.v1.SetAsFailedResponse:
+            type: object
+            properties: {}
+        withdraw.v1.WithdrawRequest:
+            type: object
+            properties:
+                amount:
+                    type: number
+                    format: double
+                receiver:
+                    type: string
+                channel:
+                    type: string
+        withdraw.v1.WithdrawResponse:
+            type: object
+            properties:
+                withdrawal:
+                    $ref: '#/components/schemas/withdraw.v1.Withdrawal'
+        withdraw.v1.Withdrawal:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                amount:
+                    type: number
+                    format: double
+                fiatAmount:
+                    type: number
+                    format: double
+                channel:
+                    type: string
+                tx:
+                    type: string
+                sender:
+                    type: string
+                receiver:
+                    type: string
+                tags:
+                    type: array
+                    items:
+                        type: string
+                try:
+                    type: integer
+                    format: int32
+                status:
+                    type: integer
+                    format: enum
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
+        withdraw.v1.WithdrawalLite:
+            type: object
+            properties:
+                amount:
+                    type: number
+                    format: double
+                fiatAmount:
+                    type: number
+                    format: double
+                channel:
+                    type: string
+                tx:
+                    type: string
+                receiver:
+                    type: string
+                status:
+                    type: integer
+                    format: enum
+                createdAt:
+                    type: string
+tags:
+    - name: AdminBannerService
+    - name: AdminDepositService
+    - name: AdminGameService
+    - name: AdminMailService
+    - name: AdminPartnerService
+      description: |-
+        AdminPartnerService manages affiliate partner codes. Codes are immutable
+         after creation (rename = name only) and are deactivated instead of deleted
+         so history stays attributable.
+    - name: AdminPublisherService
+      description: Publisher codes are immutable and retirement preserves historical facts.
+    - name: AdminSettingService
+    - name: AdminTagService
+    - name: AdminUserService
+    - name: AdminWithdrawService
+    - name: AttributionReportService
+      description: |-
+        AttributionReportService serves the Phase C user-tracking reports:
+         the nightly rpt_attribution aggregate and the LIVE conversion-outbox
+         health view. Both are ROLE_ADMIN only (partner self-scoping is an
+         explicit follow-up, not v1).
+    - name: AuthService
+    - name: BannerService
+    - name: CashService
+    - name: DashboardService
+    - name: DepositService
+    - name: GameService
+    - name: IapService
+    - name: MailService
+    - name: ReportService
+    - name: SettingService
+    - name: TrackingService
+      description: TrackingService carries client acquisition and event reporting.
+    - name: UserService
+    - name: WithdrawService

@@ -72,13 +72,11 @@ public class UIManager : MonoBehaviour
     public void OpenPopupSupport(Action _onCloseCb = null)
     {
         // _InstantiatePopup(Database.PU_SUPPORT, _onCloseCb);
-        if (!Database.DB.IsHaveLiveChat) return;
-        _ShowSupportWebView();
+        if (Database.DB.IsHaveLiveChat) _ShowSupportWebView();
     }
     public void OpenPopupAccount(Action _onCloseCb = null) => _InstantiatePopup(Database.PU_ACCOUNT, _onCloseCb);
-    public void OpenPopupBanner(Action _onCloseCb = null) => _InstantiatePopup(Database.PU_BANNER, _onCloseCb);
-    public void OpenPopupRuleCashFlow(bool _isDeposit, Action _onCloseCb = null)
-        => ((PopupRuleCashFlow)_InstantiatePopup(Database.PU_RULE_CASH_FLOW, _onCloseCb)).Show(_isDeposit);
+    public void OpenPopupBanner(List<BannerInfo> _dataBIs, Action _onCloseCb = null) => ((PopupBanner)_InstantiatePopup(Database.PU_BANNER, _onCloseCb)).Show(_dataBIs);
+    public void OpenPopupRuleCashFlow(bool _isDeposit, Action _onCloseCb = null) => ((PopupRuleCashFlow)_InstantiatePopup(Database.PU_RULE_CASH_FLOW, _onCloseCb)).Show(_isDeposit);
     public void OpenPopupPayBack(Action _onCloseCb = null) => AnnounceComingSoon();
     public void OpenPopupChangePass(Action _onCloseCb = null) => AnnounceComingSoon();
     public void OpenPopupReferral(Action _onCloseCb = null) => AnnounceComingSoon();

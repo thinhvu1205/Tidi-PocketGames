@@ -40,18 +40,17 @@ public class Database
     public double Asset, TotalDeposit, TotalBet, RequiredBet;
     public int VipLevel;
     public bool IsMusic, IsSound, IsOfficial, IsShowShop, IsHaveLiveChat;
-    private readonly SemaphoreSlim _GateSS = new(6, 6);
+    private readonly SemaphoreSlim _GameIconGateSS = new(6, 6), _BannerGateSS = new(6, 6);
 
     public async UniTask DownloadAndCacheGameIcons(GameInfo _aGI, CancellationToken _aCT = default, Action _onCompleteCb = null)
     {
-        await _GateSS.WaitAsync(_aCT); // max 6 in flight
+        await _GameIconGateSS.WaitAsync(_aCT); // max 6 in flight
         try
         {
             using UnityWebRequest aUWR = UnityWebRequestTexture.GetTexture(_aGI.ImageUrl);
             aUWR.downloadHandler = new DownloadHandlerBuffer();
             aUWR.timeout = 30;
             await aUWR.SendWebRequest().WithCancellation(_aCT);
-
             if (aUWR.result == UnityWebRequest.Result.Success)
             {
                 byte[] rawBytes = aUWR.downloadHandler.data;
@@ -64,8 +63,29 @@ public class Database
                 else Debug.LogError("|   ) )=3 WebP decode failed | " + _aGI.ImageUrl + " | " + aE);
             }
         }
-        finally { _GateSS.Release(); }
+        finally { _GameIconGateSS.Release(); }
     }
+    public async UniTask DownloadBanners(string _bannerImageUrl, CancellationToken _aCT = default, Action<Sprite> _onCompleteCb = null)
+    {
+        await _BannerGateSS.WaitAsync(_aCT);
+        try
+        {
+            using UnityWebRequest aUWR = UnityWebRequestTexture.GetTexture(_bannerImageUrl);
+            aUWR.downloadHandler = new DownloadHandlerBuffer();
+            aUWR.timeout = 30;
+            await aUWR.SendWebRequest().WithCancellation(_aCT);
+            if (aUWR.result == UnityWebRequest.Result.Success)
+            {
+                byte[] rawBytes = aUWR.downloadHandler.data;
+                Texture2D resultT2D = WebP.Texture2DExt.CreateTexture2DFromWebP(rawBytes, lMipmaps: false, lLinear: false, out WebP.Error aE);
+                if (aE == WebP.Error.Success)
+                    _onCompleteCb?.Invoke(Sprite.Create(resultT2D, new Rect(0, 0, resultT2D.width, resultT2D.height), new Vector2(0.5f, 0.5f), 100f));
+                else Debug.LogError("|   ) )=3 WebP decode failed | " + _bannerImageUrl + " | " + aE);
+            }
+        }
+        finally { _BannerGateSS.Release(); }
+    }
+    public bool IsLoggedIn() => !string.IsNullOrEmpty(PlayToken);
     public static string FormatTime(double _seconds)
     {
         int t = Mathf.FloorToInt((float)_seconds);
@@ -151,4 +171,10 @@ public class GoogleIAP
     public string ID, ProductId;
     public long Price, Amount;
     public GoogleIAP(string _id, long _price, long _amount, string _productId) { ID = _id; Price = _price; Amount = _amount; ProductId = _productId; }
+}
+public class BannerInfo
+{
+    public Sprite DownloadedS;
+    public string ImageUrl, TargetDestination, TargetUrl;
+    public int TargetGameId;
 }

@@ -100,11 +100,13 @@ public class PopupLogin : BasePopup
                 }
         }
     }
-    public void TryAutoLogin()
+    public bool TryAutoLogin()
     {
         m_UsernameTMPIF.text = PlayerPrefs.GetString(Database.USERNAME, "");
         m_PasswordTMPIF.text = PlayerPrefs.GetString(Database.PASSWORD, "");
-        if (!m_UsernameTMPIF.text.Equals("") && !m_PasswordTMPIF.text.Equals("")) DoClickLogIn();
+        if (m_UsernameTMPIF.text.Equals("") || m_PasswordTMPIF.text.Equals("")) return false;
+        DoClickLogIn();
+        return true;
     }
 
     private void OnEnable()

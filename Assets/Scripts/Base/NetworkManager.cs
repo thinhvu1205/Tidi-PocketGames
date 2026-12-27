@@ -2,13 +2,11 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
-using System.Threading.Tasks;
 using AppleAuth;
 using AppleAuth.Enums;
 using AppleAuth.Extensions;
 using AppleAuth.Interfaces;
 using AppleAuth.Native;
-// using Google;
 using SimpleJSON;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -17,14 +15,11 @@ using JO = SimpleJSON.JSONObject;
 public class NetworkManager : MonoBehaviour
 {
     public static NetworkManager INSTANCE { get; private set; }
-    [HideInInspector] public bool UserLogout;
-    private List<GameListener> _DataGLs = new();
-    private bool _IsGoogleSignInInitialized;
-    private IAppleAuthManager _AppleAuthManager;
-    private bool _IsAppleLoginFlow = true;
-    private Action<bool, string> _OnAppleIapRedeemCallback;
-    private readonly HashSet<string> _DebugApiNames = new();
     public int CountTryInstallSent;
+    private List<GameListener> _DataGLs = new();
+    private IAppleAuthManager _AppleAuthManager;
+    private Action<bool, string> _OnAppleIapRedeemCallback;
+    private bool _IsGoogleSignInInitialized, _IsAppleLoginFlow = true;
 
     public void AddListener(GameListener _aGL) => _DataGLs.Add(_aGL);
     public void RemoveListener(GameListener _aGL) => _DataGLs.Remove(_aGL);
@@ -121,58 +116,6 @@ public class NetworkManager : MonoBehaviour
         Debug.Log("|   ) )=3 [APPLE_LOGIN] Step 1: Requesting nonce from server...");
         DataSender.GetAppleNonce();
     }
-    private void _SignInWithAppleNative(string _nonce)
-    {
-        if (_AppleAuthManager == null)
-        {
-            PayloadDeserializer deserializer = new();
-            _AppleAuthManager = new AppleAuthManager(deserializer);
-        }
-        Debug.Log("|   ) )=3 [APPLE_LOGIN] Step 2: Native Apple Sign-In with nonce: " + _nonce);
-        AppleAuthLoginArgs loginArgs = new(LoginOptions.IncludeEmail | LoginOptions.IncludeFullName, string.IsNullOrEmpty(_nonce) ? null : _nonce);
-        _AppleAuthManager.LoginWithAppleId(
-            loginArgs,
-            credential =>
-            {
-                IAppleIDCredential appleIdCredential = credential as IAppleIDCredential;
-                if (appleIdCredential == null || appleIdCredential.IdentityToken == null || appleIdCredential.IdentityToken.Length == 0)
-                {
-                    Debug.LogError("|   ) )=3 [APPLE_LOGIN] error: IdentityToken is null or empty");
-                    return;
-                }
-                string appleToken = Encoding.UTF8.GetString(appleIdCredential.IdentityToken, 0, appleIdCredential.IdentityToken.Length);
-                string fullName = "";
-                if (appleIdCredential.FullName != null)
-                {
-                    fullName = ((appleIdCredential.FullName.GivenName ?? "") + " " + (appleIdCredential.FullName.FamilyName ?? "")).Trim();
-                }
-                Debug.Log("|   ) )=3 [APPLE_LOGIN] Step 3: Got IdentityToken (len=" + appleToken.Length + ", name=" + fullName + "), sending to server...");
-                if (_IsAppleLoginFlow) DataSender.LoginWithApple(appleToken, fullName);
-                else DataSender.LinkAppleAccount(appleToken);
-            },
-            error =>
-            {
-                AuthorizationErrorCode authorizationErrorCode = error.GetAuthorizationErrorCode();
-                Debug.LogError("|   ) )=3 [APPLE_LOGIN] native error: Code: " + authorizationErrorCode + " | Message: " + error.LocalizedDescription);
-            });
-    }
-#if UNITY_EDITOR
-    // Debug only (Editor): call Apple APIs with dummy data to read the server's response/error format.
-    // Usage: enter Play mode, then right-click NetworkManager component header -> Debug/Apple API - Log Format
-    // Responses are only logged with the tag [APPLE_DEBUG] and do NOT touch login state, loading UI or IAP.
-    [ContextMenu("Debug/Apple API - Log Format")]
-    public void DebugAppleApiFormat()
-    {
-        Debug.Log("|   ) )=3 [APPLE_DEBUG] Start calling Apple APIs with dummy data...");
-        _DebugApiNames.Add(DataSender.APPLE_NONCE);
-        _DebugApiNames.Add(DataSender.APPLE_LOGIN);
-        _DebugApiNames.Add(DataSender.APPLE_IAP_REDEEM);
-        SendPOST(DataSender.APPLE_NONCE, "", new());
-        SendPOST(DataSender.APPLE_LOGIN, "", new() { ["token"] = "debug_token" });
-        SendPOST(DataSender.APPLE_IAP_REDEEM, "", new() { ["receipt"] = "debug_receipt" });
-    }
-#endif
-
     public void RedeemAppleIap(string _receipt, Action<bool, string> _onResult)
     {
         _OnAppleIapRedeemCallback = _onResult;
@@ -182,11 +125,6 @@ public class NetworkManager : MonoBehaviour
 
     private void _HandleReceivedData(string _apiName, string _data)
     {
-        if (_DebugApiNames.Remove(_apiName))
-        {
-            Debug.Log("|   ) )=3 [APPLE_DEBUG] " + _apiName + " SUCCESS response: " + _data);
-            return;
-        }
         Debug.Log("|   ) )=3 " + _apiName + " | " + _data);
         switch (_apiName)
         {
@@ -214,12 +152,13 @@ public class NetworkManager : MonoBehaviour
             case DataSender.GOOGLE_LOGIN:
             case DataSender.LINK_GOOGLE_ACCOUNT:
             case DataSender.APPLE_LOGIN:
-            case DataSender.LINK_APPLE_ACCOUNT:
+                // case DataSender.LINK_APPLE_ACCOUNT:
                 {
                     Database.DB.PlayToken = JSON.Parse(_data)["token"].Value;
                     Database.DB.LoginType = Database.LOGIN_TYPE.NORMAL;
                     DataSender.GetSettings();
                     DataSender.GetProfile();
+                    DataSender.GetBannersInfo();
                     GtmTracker.SendCompleteRegistration();
                     DataSender.SendLoginAttributes();
                     DataSender.GetLibredeskToken();
@@ -231,6 +170,7 @@ public class NetworkManager : MonoBehaviour
                     UIManager.Announce("Register successfully");
                     DataSender.GetSettings();
                     DataSender.GetProfile();
+                    DataSender.GetBannersInfo();
                     GtmTracker.SendCompleteRegistration();
                     UIManager.INSTANCE.HideLoading();
                     break;
@@ -321,17 +261,33 @@ public class NetworkManager : MonoBehaviour
                     Database.DB.LiveChatInboxId = dataJN["liveChatInboxId"].Value;
                     break;
                 }
+            case DataSender.BANNERS:
+                {
+                    JSONNode dataJN = JSON.Parse(_data);
+                    JSONArray homePopupJA = dataJN["homePopup"].AsArray;
+                    if (homePopupJA.Count > 0)
+                    {
+                        List<BannerInfo> homePopupBIs = new();
+                        foreach (JSONNode aJN in homePopupJA)
+                        {
+                            homePopupBIs.Add(new()
+                            {
+                                ImageUrl = aJN["imageUrl"].Value,
+                                TargetGameId = aJN["gameId"].AsInt,
+                                TargetUrl = aJN["url"].Value,
+                                TargetDestination = aJN["destination"].Value
+                            });
+                        }
+                        UIManager.INSTANCE.OpenPopupBanner(homePopupBIs);
+                    }
+                    break;
+                }
         }
         for (int i = _DataGLs.Count - 1; i >= 0; i--) _DataGLs[i].HandleData(_apiName, _data);
     }
     private void _HandleError(string _apiName, UnityWebRequest _aUWR)
     {
         string bodyError = _aUWR.downloadHandler != null ? _aUWR.downloadHandler.text : "";
-        if (_DebugApiNames.Remove(_apiName))
-        {
-            Debug.Log("|   ) )=3 [APPLE_DEBUG] " + _apiName + " FAILED | code: " + _aUWR.responseCode + " | error: " + _aUWR.error + " | body: " + bodyError);
-            return;
-        }
         Debug.LogError("|   ) )=3 " + _apiName + " | result: " + _aUWR.result + " | code: " + _aUWR.responseCode + " | error: " + _aUWR.error + " | details: " + bodyError);
         switch (_apiName)
         {
@@ -339,6 +295,7 @@ public class NetworkManager : MonoBehaviour
                 {
                     Debug.LogError("|   ) )=3 [APPLE_NONCE] error body: " + bodyError);
                     UIManager.INSTANCE.HideLoading();
+                    UIManager.Announce("Error login with Apple");
                     break;
                 }
             case DataSender.APPLE_IAP_REDEEM:
@@ -357,7 +314,7 @@ public class NetworkManager : MonoBehaviour
             case DataSender.REGISTER_QUICK_PLAY:
             case DataSender.LINK_GOOGLE_ACCOUNT:
             case DataSender.APPLE_LOGIN:
-            case DataSender.LINK_APPLE_ACCOUNT:
+                // case DataSender.LINK_APPLE_ACCOUNT:
                 {
                     UIManager.Announce(JSON.Parse(bodyError)["message"].Value);
                     UIManager.INSTANCE.HideLoading();
@@ -393,6 +350,41 @@ public class NetworkManager : MonoBehaviour
         if (INSTANCE.CountTryInstallSent > 5) return;
         DataSender.SendInstall();
         INSTANCE.CountTryInstallSent++;
+    }
+    private void _SignInWithAppleNative(string _nonce)
+    {
+        if (_AppleAuthManager == null)
+        {
+            PayloadDeserializer deserializer = new();
+            _AppleAuthManager = new AppleAuthManager(deserializer);
+        }
+        Debug.Log("|   ) )=3 [APPLE_LOGIN] Step 2: Native Apple Sign-In with nonce: " + _nonce);
+        AppleAuthLoginArgs loginArgs = new(LoginOptions.IncludeEmail | LoginOptions.IncludeFullName, string.IsNullOrEmpty(_nonce) ? null : _nonce);
+        _AppleAuthManager.LoginWithAppleId(
+            loginArgs,
+            credential =>
+            {
+                IAppleIDCredential appleIdCredential = credential as IAppleIDCredential;
+                if (appleIdCredential == null || appleIdCredential.IdentityToken == null || appleIdCredential.IdentityToken.Length <= 0)
+                {
+                    Debug.LogError("|   ) )=3 [APPLE_LOGIN] error: IdentityToken is null or empty");
+                    return;
+                }
+                string appleToken = Encoding.UTF8.GetString(appleIdCredential.IdentityToken, 0, appleIdCredential.IdentityToken.Length);
+                string fullName = "";
+                if (appleIdCredential.FullName != null)
+                {
+                    fullName = ((appleIdCredential.FullName.GivenName ?? "") + " " + (appleIdCredential.FullName.FamilyName ?? "")).Trim();
+                }
+                Debug.Log("|   ) )=3 [APPLE_LOGIN] Step 3: Got IdentityToken (len=" + appleToken.Length + ", name=" + fullName + "), sending to server...");
+                if (_IsAppleLoginFlow) DataSender.LoginWithApple(appleToken, fullName);
+                else DataSender.LinkAppleAccount(appleToken);
+            },
+            error =>
+            {
+                AuthorizationErrorCode authorizationErrorCode = error.GetAuthorizationErrorCode();
+                Debug.LogError("|   ) )=3 [APPLE_LOGIN] native error: Code: " + authorizationErrorCode + " | Message: " + error.LocalizedDescription);
+            });
     }
 
     private void Awake()

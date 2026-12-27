@@ -62,7 +62,7 @@ public class PopupDeposit : BasePopup
         foreach (ItemOnOff aIOO in m_PaymentChannelIOOs) aIOO.gameObject.SetActive(false);
         if (!Database.DB.IsShowShop)
         {
-            m_IconIAP.SetActive(true);
+            m_IconIAP.SetActive(false);
             m_ButtonRule.SetActive(false);
             IapPurchaser.INSTANCE.Initialize();
             foreach (TextMeshProUGUI aTMPUGUI in _ChoiceTMPUGUIs) aTMPUGUI.transform.parent.gameObject.SetActive(false);

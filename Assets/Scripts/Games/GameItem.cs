@@ -14,7 +14,7 @@ public class GameItem : MonoBehaviour
     public void DoClick()
     {
         UIManager.DoClickBase();
-        if (!string.IsNullOrEmpty(Database.DB.PlayToken)) DataSender.LaunchGame(_Id);
+        if (Database.DB.IsLoggedIn()) DataSender.LaunchGame(_Id);
     }
     #endregion
 

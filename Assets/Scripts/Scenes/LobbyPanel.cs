@@ -5,21 +5,23 @@ using Gpm.WebView;
 using SimpleJSON;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
 
 public class LobbyPanel : GameListener
 {
     [SerializeField] private List<GamesTab> m_TabGTs;
     [SerializeField] private GameObject m_PanelLoggedin, m_PanelUnloggedin, m_ContentTop, m_ContentMiddle, m_Logo;
-    [SerializeField] private Transform m_BannersDataTf, m_ButtonWithdrawTf;
+    [SerializeField] private Transform m_PfTopBannerTf, m_ButtonWithdrawTf;
     [SerializeField] private List<ItemOnOff> m_FooterIOOs;
     [SerializeField] private PopupLogin m_LoginPanelPL;
     [SerializeField] private TextMeshProUGUI m_AssetTMPUGUI, m_UsernameTMPUGUI, m_CountUnreadMailsTMPUGUI;
     [SerializeField] private PagesSlider m_BannersPS;
     [SerializeField] private PoolGroup m_GameIconsPG;
     private List<PoolInfo> _GamesDataPIs = new();
-    private WaitForSeconds _BannersAutoSwipeDelayWFS = new(3f), _UnreadMailsNotiWFS = new(5f);
-    private const string _WEBVIEW_CLOSE_SCHEME = "gpmclose";
-    private const string _WEBVIEW_CLOSE_BUTTON_JS = "(function(){" + "function addCloseBtn(){" + "if(document.getElementById('gpm-unity-close'))return;" + "var parent=document.body||document.documentElement;" + "if(!parent)return;" + "var b=document.createElement('button');" + "b.id='gpm-unity-close';" + "b.type='button';" + "b.textContent='\\u003C';" + "b.style.cssText='position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:2147483647;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:40px;height:40px;border:0;border-radius:20px;background:rgba(0,0,0,.55);color:#fff;font-size:26px;line-height:1;text-align:center;padding:0;margin:0;-webkit-tap-highlight-color:transparent;';" + "b.onclick=function(e){e.preventDefault();e.stopPropagation();location.href='" + _WEBVIEW_CLOSE_SCHEME + "://close';};" + "parent.appendChild(b);" + "}" + "if(document.body)addCloseBtn();" + "else document.addEventListener('DOMContentLoaded',addCloseBtn);" + "})();";
+    private WaitForSeconds _UnreadMailsNotiWFS = new(5f);
+    private Coroutine _ShowTopBannersC;
+    private const string _WEBVIEW_CLOSE_SCHEME = "gpmclose", _WEBVIEW_CLOSE_BUTTON_JS = "(function(){" + "function addCloseBtn(){" + "if(document.getElementById('gpm-unity-close'))return;" + "var parent=document.body||document.documentElement;" + "if(!parent)return;" + "var b=document.createElement('button');" + "b.id='gpm-unity-close';" + "b.type='button';" + "b.textContent='\\u003C';" + "b.style.cssText='position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:2147483647;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:40px;height:40px;border:0;border-radius:20px;background:rgba(0,0,0,.55);color:#fff;font-size:26px;line-height:1;text-align:center;padding:0;margin:0;-webkit-tap-highlight-color:transparent;';" + "b.onclick=function(e){e.preventDefault();e.stopPropagation();location.href='" + _WEBVIEW_CLOSE_SCHEME + "://close';};" + "parent.appendChild(b);" + "}" + "if(document.body)addCloseBtn();" + "else document.addEventListener('DOMContentLoaded',addCloseBtn);" + "})();";
 
     #region Button
     public void DoClickOpenLoginPanel()
@@ -35,7 +37,8 @@ public class LobbyPanel : GameListener
     public void DoClickHome()
     {
         UIManager.DoClickBase();
-        UIManager.INSTANCE.OpenPopupBanner();
+        if (Database.DB.IsLoggedIn()) DataSender.GetBannersInfo();
+        else DoClickOpenLoginPanel();
         foreach (Transform aTf in UIManager.GetParentPopup())
         {
             if (!aTf.TryGetComponent<PopupAccount>(out var aPA)) continue;
@@ -52,7 +55,7 @@ public class LobbyPanel : GameListener
     public void DoClickCICO()
     {
         UIManager.DoClickBase();
-        if (string.IsNullOrEmpty(Database.DB.PlayToken))
+        if (!Database.DB.IsLoggedIn())
         {
             UIManager.AnnounceSignInRequired();
             return;
@@ -71,7 +74,7 @@ public class LobbyPanel : GameListener
     public void DoClickMail()
     {
         UIManager.DoClickBase(m_FooterIOOs[3].transform);
-        if (string.IsNullOrEmpty(Database.DB.PlayToken))
+        if (!Database.DB.IsLoggedIn())
         {
             UIManager.AnnounceSignInRequired();
             return;
@@ -81,7 +84,7 @@ public class LobbyPanel : GameListener
     }
     public void DoClickAccount()
     {
-        if (string.IsNullOrEmpty(Database.DB.PlayToken))
+        if (!Database.DB.IsLoggedIn())
         {
             UIManager.DoClickBase(m_FooterIOOs[4].transform);
             UIManager.AnnounceSignInRequired();
@@ -204,9 +207,80 @@ public class LobbyPanel : GameListener
                     _ShowLaunchGameWebView(_data);
                     break;
                 }
+            case DataSender.BANNERS:
+                {
+                    JSONNode dataJN = JSON.Parse(_data);
+                    JSONArray homeTopJA = dataJN["homeTop"].AsArray;
+                    if (homeTopJA.Count > 0)
+                    {
+                        if (_ShowTopBannersC != null) StopCoroutine(_ShowTopBannersC);
+                        List<BannerInfo> homeTopBIs = new();
+                        foreach (JSONNode aJN in homeTopJA)
+                        {
+                            homeTopBIs.Add(new()
+                            {
+                                ImageUrl = aJN["imageUrl"].Value,
+                                TargetGameId = aJN["gameId"].AsInt,
+                                TargetUrl = aJN["url"].Value,
+                                TargetDestination = aJN["destination"].Value
+                            });
+                        }
+                        _ShowTopBannersC = StartCoroutine(_ShowTopBanners(homeTopBIs));
+                    }
+                    break;
+                }
         }
     }
 
+    private IEnumerator _ShowTopBanners(List<BannerInfo> _dataBIs)
+    {
+        int countDownloaded = 0;
+        for (int i = 0; i < _dataBIs.Count; i++)
+        {
+            int idx = i;
+            _ = Database.DB.DownloadBanners(_dataBIs[idx].ImageUrl, default, (aS) =>
+            {
+                countDownloaded++;
+                _dataBIs[idx].DownloadedS = aS;
+            });
+        }
+        WaitForSeconds bannersDownloadingCheckWFS = new(.5f), bannersAutoSwipeDelayWFS = new(3f);
+        while (countDownloaded < _dataBIs.Count) yield return bannersDownloadingCheckWFS;
+
+        List<Transform> bannerDataTfs = new();
+        for (int i = 0; i < _dataBIs.Count; i++)
+        {
+            BannerInfo aBI = _dataBIs[i];
+            Transform aTf = Instantiate(m_PfTopBannerTf);
+            Image aImg = aTf.GetComponent<Image>();
+            aImg.sprite = aBI.DownloadedS;
+            aImg.SetNativeSize();
+            Button aBtn = aTf.GetComponent<Button>();
+            aBtn.onClick.RemoveAllListeners();
+            aBtn.onClick.AddListener(() => UIManager.DoClickBase());
+            if (aBI.TargetGameId > 0) aBtn.onClick.AddListener(() => DataSender.LaunchGame(aBI.TargetGameId + ""));
+            else if (!string.IsNullOrEmpty(aBI.TargetUrl)) aBtn.onClick.AddListener(() => Application.OpenURL(aBI.TargetUrl));
+            else
+            {
+                string targetDestination = aBI.TargetDestination;
+                UnityAction onClickCb = targetDestination.ToLowerInvariant() switch
+                {
+                    "deposit" => () => UIManager.INSTANCE.OpenPopupDeposit(),
+                    "withdraw" => () => UIManager.INSTANCE.OpenPopupWithdraw(),
+                    "support" => () => UIManager.INSTANCE.OpenPopupSupport(),
+                    "mail" => () => UIManager.INSTANCE.OpenPopupMail(),
+                    "cashback" => () => UIManager.INSTANCE.OpenPopupPayBack(),
+                    "promotion" => () => UIManager.INSTANCE.OpenPopupPromotion(),
+                    "referral" => () => UIManager.INSTANCE.OpenPopupReferral(),
+                    _ => () => { Debug.LogError("|   ) )=3 top banner callback with destination of " + targetDestination + " was not registered"); }
+                };
+                aBtn.onClick.AddListener(onClickCb);
+            }
+            bannerDataTfs.Add(aTf);
+        }
+        yield return m_BannersPS.Init(bannerDataTfs, new(true, true, true, true, true, true));
+        if (_dataBIs.Count > 1) m_BannersPS.RunAuto(3f, m_BannersPS.DoClickRight);
+    }
     private void _ShowLaunchGameWebView(string html)
     {
         GpmWebView.ShowHtmlString(html,
@@ -251,29 +325,17 @@ public class LobbyPanel : GameListener
 
     private void Start()
     {
-        m_LoginPanelPL.TryAutoLogin();
+        if (!m_LoginPanelPL.TryAutoLogin()) DoClickOpenLoginPanel();
         foreach (ItemOnOff aIOO in m_FooterIOOs) aIOO.transform.DOScale(Vector3.one, .7f).SetEase(Ease.OutBack);
-        StartCoroutine(initBanners());
         StartCoroutine(sendUpdateMailsNoti());
         StartCoroutine(sendGetLiveChatSettings());
         m_CountUnreadMailsTMPUGUI.transform.parent.DOScale(new Vector3(1.2f, 1.2f, 1.2f), .3f).SetLoops(-1, LoopType.Yoyo);
 
-        IEnumerator initBanners()
-        {
-            List<Transform> bannerDataTfs = new();
-            foreach (Transform aTf in m_BannersDataTf) bannerDataTfs.Add(aTf);
-            yield return m_BannersPS.Init(bannerDataTfs, new(true, true, true, true));
-            while (true)
-            {
-                yield return _BannersAutoSwipeDelayWFS;
-                m_BannersPS.DoClickRight();
-            }
-        }
         IEnumerator sendUpdateMailsNoti()
         {
             while (true)
             {
-                if (!string.IsNullOrEmpty(Database.DB.PlayToken)) DataSender.GetListMail();
+                if (Database.DB.IsLoggedIn()) DataSender.GetListMail();
                 yield return _UnreadMailsNotiWFS;
             }
         }
@@ -289,8 +351,6 @@ public class LobbyPanel : GameListener
     private void OnEnable()
     {
         m_CountUnreadMailsTMPUGUI.transform.parent.gameObject.SetActive(false);
-        UIManager.INSTANCE.OpenPopupBanner();
-        NetworkManager.INSTANCE.UserLogout = false;
         DataSender.GetListGames();
         m_PanelLoggedin.SetActive(false);
         m_PanelUnloggedin.SetActive(true);

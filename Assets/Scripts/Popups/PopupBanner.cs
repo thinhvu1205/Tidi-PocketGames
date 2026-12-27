@@ -1,37 +1,68 @@
+using System.Collections;
 using System.Collections.Generic;
-using DG.Tweening;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 public class PopupBanner : BasePopup
 {
-    [SerializeField] private Transform m_BannersDataTf;
-    [SerializeField] private Image m_BannerImg;
-    private List<Sprite> _BannersDataSs = new();
-    private int _CurrentId;
+    [SerializeField] private PagesSlider m_DataPS;
+    [SerializeField] private Transform m_PfBannerTf;
+    private Coroutine _ShowBannersC;
 
-    #region Button
-    public void DoCLickBanner()
+    public void Show(List<BannerInfo> _dataBIs)
     {
-        if (!string.IsNullOrEmpty(Database.DB.PlayToken)) UIManager.INSTANCE.OpenPopupDeposit();
-        else UIManager.Announce("Please SignIn first!");
-        UIManager.DoClickBase();
-    }
-    #endregion
+        if (_ShowBannersC != null) StopCoroutine(_ShowBannersC);
+        _ShowBannersC = StartCoroutine(showBanners());
 
-    protected override void OnDisable()
-    {
-        _CurrentId++;
-        if (_CurrentId >= _BannersDataSs.Count) _CurrentId = 0;
-        base.OnDisable();
-    }
-    private void OnEnable()
-    {
-        m_BannerImg.sprite = _BannersDataSs[_CurrentId];
-    }
-    protected override void Awake()
-    {
-        base.Awake();
-        foreach (Transform aTf in m_BannersDataTf) _BannersDataSs.Add(aTf.GetComponent<Image>().sprite);
+        IEnumerator showBanners()
+        {
+            int countDownloaded = 0;
+            for (int i = 0; i < _dataBIs.Count; i++)
+            {
+                int idx = i;
+                _ = Database.DB.DownloadBanners(_dataBIs[idx].ImageUrl, default, (aS) =>
+                {
+                    countDownloaded++;
+                    _dataBIs[idx].DownloadedS = aS;
+                });
+            }
+            WaitForSeconds bannersDownloadingCheckWFS = new(.5f), bannersAutoSwipeDelayWFS = new(3f);
+            while (countDownloaded < _dataBIs.Count) yield return bannersDownloadingCheckWFS;
+
+            List<Transform> bannerDataTfs = new();
+            for (int i = 0; i < _dataBIs.Count; i++)
+            {
+                BannerInfo aBI = _dataBIs[i];
+                Transform aTf = Instantiate(m_PfBannerTf);
+                Image aImg = aTf.GetComponent<Image>();
+                aImg.sprite = aBI.DownloadedS;
+                aImg.SetNativeSize();
+                Button aBtn = aTf.GetComponent<Button>();
+                aBtn.onClick.RemoveAllListeners();
+                aBtn.onClick.AddListener(() => UIManager.DoClickBase());
+                if (aBI.TargetGameId > 0) aBtn.onClick.AddListener(() => DataSender.LaunchGame(aBI.TargetGameId + ""));
+                else if (!string.IsNullOrEmpty(aBI.TargetUrl)) aBtn.onClick.AddListener(() => Application.OpenURL(aBI.TargetUrl));
+                else
+                {
+                    string targetDestination = aBI.TargetDestination;
+                    UnityAction onClickCb = targetDestination.ToLowerInvariant() switch
+                    {
+                        "deposit" => () => UIManager.INSTANCE.OpenPopupDeposit(),
+                        "withdraw" => () => UIManager.INSTANCE.OpenPopupWithdraw(),
+                        "support" => () => UIManager.INSTANCE.OpenPopupSupport(),
+                        "mail" => () => UIManager.INSTANCE.OpenPopupMail(),
+                        "cashback" => () => UIManager.INSTANCE.OpenPopupPayBack(),
+                        "promotion" => () => UIManager.INSTANCE.OpenPopupPromotion(),
+                        "referral" => () => UIManager.INSTANCE.OpenPopupReferral(),
+                        _ => () => { Debug.LogError("|   ) )=3 top banner callback with destination of " + targetDestination + " was not registered"); }
+                    };
+                    aBtn.onClick.AddListener(onClickCb);
+                }
+                bannerDataTfs.Add(aTf);
+            }
+            yield return m_DataPS.Init(bannerDataTfs, new(true, true, true, true, true, true));
+            if (_dataBIs.Count > 1) m_DataPS.RunAuto(3f, m_DataPS.DoClickRight);
+        }
     }
 }
