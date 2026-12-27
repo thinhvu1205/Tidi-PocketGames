@@ -43,6 +43,7 @@ public class PagesSlider : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
             contentsTfs.Add(aTf);
         }
         _ = Init(contentsTfs, new(true, true, true, true, true, true));
+        RunAuto(3f, DoClickRight);
     }
     public async Awaitable Init(List<Transform> _contentTfs, PagesSliderProps _aPSP)
     {
@@ -129,9 +130,10 @@ public class PagesSlider : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
             if (aPI.LocalPosToMaskV3 == focusV3) _MoveToPage(i);
         }
         await Awaitable.NextFrameAsync();
-        _OnBeginDragCb = _aPSP.IsAllowSwipe ? onBeginDrag : _EmptyCb;
-        _OnDragCb = _aPSP.IsAllowSwipe ? onDrag : _EmptyCb;
-        _OnEndDragCb = _aPSP.IsAllowSwipe ? onEndDrag : _EmptyCb;
+        bool isDraggable = _aPSP.IsAllowSwipe && _DataPIs.Count > 1;
+        _OnBeginDragCb = isDraggable ? onBeginDrag : _EmptyCb;
+        _OnDragCb = isDraggable ? onDrag : _EmptyCb;
+        _OnEndDragCb = isDraggable ? onEndDrag : _EmptyCb;
         foreach (Transform aTf in _contentTfs) aTf.gameObject.SetActive(true);
         /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
         RectTransform getFromPool(RectTransform _parentRT, RectTransform _templateRT)
@@ -322,11 +324,11 @@ public class PagesSlider : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
             _IsMoving = false;
         });
     }
-    private void _DoClickButtonArrow(int _id, float _durration)
+    private void _DoClickButtonArrow(int _id, float _duration)
     {
         if (_IsMoving) return;
         m_PagesRT.DOComplete();
-        _MoveToPage(_id, _durration);
+        _MoveToPage(_id, _duration);
     }
 
     private class PageInfo

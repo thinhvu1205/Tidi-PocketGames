@@ -33,7 +33,7 @@ public class Database
     public List<VipInfo> VipVIs = new();
     public List<PaymentChannel> DepositPCs = new(), WithdrawPCs = new();
     public List<HistoryWithdrawInfo> WithdrawHWIs = new();
-    public List<GoogleIAP> DataGIAPs = new();
+    public List<InAppPurchase> DataIAPs = new();
     public LOGIN_TYPE LoginType = LOGIN_TYPE.NORMAL;
     public string PlayToken = "", Username, UserId, Currency, SocialTelegram, SocialMessenger, SupportTelegram, SupportMessenger,
         LiveChatUrl, LiveChatInboxId, LiveChatToken = "";
@@ -51,6 +51,7 @@ public class Database
             aUWR.downloadHandler = new DownloadHandlerBuffer();
             aUWR.timeout = 30;
             await aUWR.SendWebRequest().WithCancellation(_aCT);
+            if (!GamesInfoD.TryGetValue(_aGI.Id, out GameInfo currentGI) || currentGI != _aGI) return; // game list was reloaded while downloading
             if (aUWR.result == UnityWebRequest.Result.Success)
             {
                 byte[] rawBytes = aUWR.downloadHandler.data;
@@ -83,7 +84,19 @@ public class Database
                 else Debug.LogError("|   ) )=3 WebP decode failed | " + _bannerImageUrl + " | " + aE);
             }
         }
+        catch (Exception aE) { Debug.LogError("|   ) )=3 banner download failed | " + _bannerImageUrl + " | " + aE.Message); }
         finally { _BannerGateSS.Release(); }
+    }
+    public void ClearGames()
+    {
+        foreach (GameInfo aGI in GamesInfoD.Values) DestroySprite(aGI.IconS);
+        GamesInfoD.Clear();
+    }
+    public static void DestroySprite(Sprite _aS)
+    {   // destroying a sprite does not destroy its texture, both are needed
+        if (_aS == null) return;
+        UnityEngine.Object.Destroy(_aS.texture);
+        UnityEngine.Object.Destroy(_aS);
     }
     public bool IsLoggedIn() => !string.IsNullOrEmpty(PlayToken);
     public static string FormatTime(double _seconds)
@@ -166,11 +179,11 @@ public class DepositAccount
 {
     public string AccountName, AccountNumber;
 }
-public class GoogleIAP
+public class InAppPurchase
 {
     public string ID, ProductId;
     public long Price, Amount;
-    public GoogleIAP(string _id, long _price, long _amount, string _productId) { ID = _id; Price = _price; Amount = _amount; ProductId = _productId; }
+    public InAppPurchase(string _id, long _price, long _amount, string _productId) { ID = _id; Price = _price; Amount = _amount; ProductId = _productId; }
 }
 public class BannerInfo
 {

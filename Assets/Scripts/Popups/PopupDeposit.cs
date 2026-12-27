@@ -8,7 +8,6 @@ using UnityEngine.UI;
 public class PopupDeposit : BasePopup
 {
     [SerializeField] private List<ItemOnOff> m_PaymentChannelIOOs;
-    // [SerializeField] private List<TextMeshProUGUI> m_ChoiceTMPUGUIs;
     [SerializeField] private List<DepositAccountInfo> m_DepositAccountDAIs;
     [SerializeField] private GameObject m_IconIAP, m_ButtonRule;
     [SerializeField] private Transform m_ButtonClaimDepositTf, m_ButtonSupportTf, m_TemplateButtonChoiceTf;
@@ -66,13 +65,13 @@ public class PopupDeposit : BasePopup
             m_ButtonRule.SetActive(false);
             IapPurchaser.INSTANCE.Initialize();
             foreach (TextMeshProUGUI aTMPUGUI in _ChoiceTMPUGUIs) aTMPUGUI.transform.parent.gameObject.SetActive(false);
-            for (int i = 0; i < Database.DB.DataGIAPs.Count; i++)
+            for (int i = 0; i < Database.DB.DataIAPs.Count; i++)
             {
                 if (i >= _ChoiceTMPUGUIs.Count)
                     _ChoiceTMPUGUIs.Add(BundleHandler.Instantiate(m_TemplateButtonChoiceTf, m_TemplateButtonChoiceTf.parent).GetChild(0).GetComponent<TextMeshProUGUI>());
                 TextMeshProUGUI aTMPUGUI = _ChoiceTMPUGUIs[i];
-                GoogleIAP aGIAP = Database.DB.DataGIAPs[i];
-                aTMPUGUI.SetText("   " + aGIAP.Price + " $ = " + aGIAP.Amount + "  <voffset=0.35em><sprite index=0></voffset>");
+                InAppPurchase aIAP = Database.DB.DataIAPs[i];
+                aTMPUGUI.SetText("   " + aIAP.Price + " $ = " + aIAP.Amount + "  <voffset=0.35em><sprite index=0></voffset>");
                 Button choiceBtn = aTMPUGUI.transform.parent.GetComponent<Button>();
                 choiceBtn.GetComponent<RectTransform>().SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 950);
                 choiceBtn.transform.localPosition = _IAPButtonChoicesLocalV3s[i];
@@ -80,7 +79,7 @@ public class PopupDeposit : BasePopup
                 choiceBtn.onClick.RemoveAllListeners();
                 choiceBtn.onClick.AddListener(() =>
                 {
-                    IapPurchaser.INSTANCE.Purchase(aGIAP);
+                    IapPurchaser.INSTANCE.Purchase(aIAP);
                     UIManager.DoClickBase(choiceBtn.transform);
                 });
             }

@@ -19,7 +19,8 @@ public class LobbyPanel : GameListener
     [SerializeField] private PagesSlider m_BannersPS;
     [SerializeField] private PoolGroup m_GameIconsPG;
     private List<PoolInfo> _GamesDataPIs = new();
-    private WaitForSeconds _UnreadMailsNotiWFS = new(5f);
+    private readonly List<Sprite> _BannerSs = new(); // all downloaded banners that are not destroyed yet
+    private WaitForSeconds _UnreadMailsNotiWFS = new(10f);
     private Coroutine _ShowTopBannersC;
     private const string _WEBVIEW_CLOSE_SCHEME = "gpmclose", _WEBVIEW_CLOSE_BUTTON_JS = "(function(){" + "function addCloseBtn(){" + "if(document.getElementById('gpm-unity-close'))return;" + "var parent=document.body||document.documentElement;" + "if(!parent)return;" + "var b=document.createElement('button');" + "b.id='gpm-unity-close';" + "b.type='button';" + "b.textContent='\\u003C';" + "b.style.cssText='position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:2147483647;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:40px;height:40px;border:0;border-radius:20px;background:rgba(0,0,0,.55);color:#fff;font-size:26px;line-height:1;text-align:center;padding:0;margin:0;-webkit-tap-highlight-color:transparent;';" + "b.onclick=function(e){e.preventDefault();e.stopPropagation();location.href='" + _WEBVIEW_CLOSE_SCHEME + "://close';};" + "parent.appendChild(b);" + "}" + "if(document.body)addCloseBtn();" + "else document.addEventListener('DOMContentLoaded',addCloseBtn);" + "})();";
 
@@ -138,7 +139,7 @@ public class LobbyPanel : GameListener
             case DataSender.LIST_GAME:
                 {
                     JSONArray dataJA = JSON.Parse(_data)["games"].AsArray;
-                    Database.DB.GamesInfoD.Clear();
+                    Database.DB.ClearGames();
                     Dictionary<int, string> tagNamesD = new();
                     foreach (JSONNode aJN in dataJA)
                     {
@@ -240,12 +241,20 @@ public class LobbyPanel : GameListener
             int idx = i;
             _ = Database.DB.DownloadBanners(_dataBIs[idx].ImageUrl, default, (aS) =>
             {
+                if (this == null)
+                {   // lobby was closed while downloading
+                    Database.DestroySprite(aS);
+                    return;
+                }
                 countDownloaded++;
                 _dataBIs[idx].DownloadedS = aS;
+                if (aS != null) _BannerSs.Add(aS);
             });
         }
-        WaitForSeconds bannersDownloadingCheckWFS = new(.5f), bannersAutoSwipeDelayWFS = new(3f);
+        WaitForSeconds bannersDownloadingCheckWFS = new(.5f);
         while (countDownloaded < _dataBIs.Count) yield return bannersDownloadingCheckWFS;
+        _dataBIs.RemoveAll(x => x.DownloadedS == null); // skip failed banners
+        if (_dataBIs.Count <= 0) yield break;
 
         List<Transform> bannerDataTfs = new();
         for (int i = 0; i < _dataBIs.Count; i++)
@@ -279,7 +288,15 @@ public class LobbyPanel : GameListener
             bannerDataTfs.Add(aTf);
         }
         yield return m_BannersPS.Init(bannerDataTfs, new(true, true, true, true, true, true));
+        // new banners are shown, free all the old ones
+        List<Sprite> unusedSs = _BannerSs.FindAll(aS => !_dataBIs.Exists(x => x.DownloadedS == aS));
+        foreach (Sprite aS in unusedSs)
+        {
+            _BannerSs.Remove(aS);
+            Database.DestroySprite(aS);
+        }
         if (_dataBIs.Count > 1) m_BannersPS.RunAuto(3f, m_BannersPS.DoClickRight);
+        else m_BannersPS.RunAuto(3f, null); // stop the previous auto swipe
     }
     private void _ShowLaunchGameWebView(string html)
     {
@@ -355,6 +372,12 @@ public class LobbyPanel : GameListener
         m_PanelLoggedin.SetActive(false);
         m_PanelUnloggedin.SetActive(true);
         SoundManager.INSTANCE.PlayMusic();
+    }
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+        foreach (Sprite aS in _BannerSs) Database.DestroySprite(aS);
+        _BannerSs.Clear();
     }
     protected override void Awake()
     {

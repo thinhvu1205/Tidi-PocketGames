@@ -18,7 +18,7 @@ public class NetworkManager : MonoBehaviour
     public int CountTryInstallSent;
     private List<GameListener> _DataGLs = new();
     private IAppleAuthManager _AppleAuthManager;
-    private Action<bool, string> _OnAppleIapRedeemCallback;
+    private Action<bool, string> _OnAppleIapRedeemCb;
     private bool _IsGoogleSignInInitialized, _IsAppleLoginFlow = true;
 
     public void AddListener(GameListener _aGL) => _DataGLs.Add(_aGL);
@@ -118,7 +118,7 @@ public class NetworkManager : MonoBehaviour
     }
     public void RedeemAppleIap(string _receipt, Action<bool, string> _onResult)
     {
-        _OnAppleIapRedeemCallback = _onResult;
+        _OnAppleIapRedeemCb = _onResult;
         Debug.Log("|   ) )=3 [APPLE_IAP_REDEEM] Sending receipt to server (len=" + (_receipt != null ? _receipt.Length : 0) + ")");
         DataSender.RedeemAppleIap(_receipt);
     }
@@ -141,8 +141,8 @@ public class NetworkManager : MonoBehaviour
                     Debug.Log("|   ) )=3 [APPLE_IAP_REDEEM] success response: " + _data);
                     UIManager.INSTANCE.HideLoading();
                     DataSender.GetProfile();
-                    Action<bool, string> cb = _OnAppleIapRedeemCallback;
-                    _OnAppleIapRedeemCallback = null;
+                    Action<bool, string> cb = _OnAppleIapRedeemCb;
+                    _OnAppleIapRedeemCb = null;
                     cb?.Invoke(true, _data);
                     break;
                 }
@@ -152,7 +152,7 @@ public class NetworkManager : MonoBehaviour
             case DataSender.GOOGLE_LOGIN:
             case DataSender.LINK_GOOGLE_ACCOUNT:
             case DataSender.APPLE_LOGIN:
-                // case DataSender.LINK_APPLE_ACCOUNT:
+            case DataSender.LINK_APPLE_ACCOUNT:
                 {
                     Database.DB.PlayToken = JSON.Parse(_data)["token"].Value;
                     Database.DB.LoginType = Database.LOGIN_TYPE.NORMAL;
@@ -220,13 +220,9 @@ public class NetworkManager : MonoBehaviour
 
                     // google IAP
                     JSONArray googleIapJA = dataJN["iapShopPackages"].AsArray;
-                    Database.DB.DataGIAPs.Clear();
+                    Database.DB.DataIAPs.Clear();
                     foreach (JSONNode aIAP in googleIapJA)
-                        Database.DB.DataGIAPs.Add(new(aIAP["id"].Value, aIAP["priceCents"].AsLong, aIAP["creditAmount"].AsLong, aIAP["googleProductId"].Value));
-                    for (int i = 0; i < Database.DB.DataGIAPs.Count; i++)
-                    {
-                        Debug.Log("|   ) )=3 Google IAP " + i + " | ID: " + Database.DB.DataGIAPs[i].ID + " | Price: " + Database.DB.DataGIAPs[i].Price + " | Amount: " + Database.DB.DataGIAPs[i].Amount + " | ProductId: " + Database.DB.DataGIAPs[i].ProductId);
-                    }
+                        Database.DB.DataIAPs.Add(new(aIAP["id"].Value, aIAP["priceCents"].AsLong, aIAP["creditAmount"].AsLong, aIAP["googleProductId"].Value));
                     break;
                 }
             case DataSender.PROFILE:
@@ -302,8 +298,8 @@ public class NetworkManager : MonoBehaviour
                 {
                     Debug.LogError("|   ) )=3 [APPLE_IAP_REDEEM] error body: " + bodyError);
                     UIManager.INSTANCE.HideLoading();
-                    Action<bool, string> cb = _OnAppleIapRedeemCallback;
-                    _OnAppleIapRedeemCallback = null;
+                    Action<bool, string> cb = _OnAppleIapRedeemCb;
+                    _OnAppleIapRedeemCb = null;
                     cb?.Invoke(false, bodyError);
                     break;
                 }
@@ -314,7 +310,7 @@ public class NetworkManager : MonoBehaviour
             case DataSender.REGISTER_QUICK_PLAY:
             case DataSender.LINK_GOOGLE_ACCOUNT:
             case DataSender.APPLE_LOGIN:
-                // case DataSender.LINK_APPLE_ACCOUNT:
+            case DataSender.LINK_APPLE_ACCOUNT:
                 {
                     UIManager.Announce(JSON.Parse(bodyError)["message"].Value);
                     UIManager.INSTANCE.HideLoading();

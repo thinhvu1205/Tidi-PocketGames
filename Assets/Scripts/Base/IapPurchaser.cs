@@ -16,9 +16,18 @@ public class IapPurchaser
     }
     private StoreController _StoreSC;
     private bool _IsConnecting, _IsReady;
+#if UNITY_IOS
+    private readonly Queue<PendingOrder> _RedeemPOs = new(); // paid, waiting to be sent to server 1 by 1
+    private readonly List<PendingOrder> _FailedPOs = new(); // paid, but server has not accepted yet
+    private readonly HashSet<string> _HandledTransactionIds = new();
+    private bool _IsRedeeming;
+#endif
 
     public void Initialize()
     {
+#if UNITY_IOS
+        _RetryFailedRedeems();
+#endif
         if (_IsConnecting || _IsReady) return;
         _IsConnecting = true;
         if (_StoreSC == null)
@@ -38,7 +47,7 @@ public class IapPurchaser
         Debug.Log("|   ) )=3 IAP connecting");
         _StoreSC.Connect();
     }
-    public void Purchase(GoogleIAP _dataGIAP)
+    public void Purchase(InAppPurchase _dataIAP)
     {
         if (!_IsReady || _StoreSC == null)
         {
@@ -46,18 +55,18 @@ public class IapPurchaser
             UIManager.Announce("Store is not ready. Please try again.");
             return;
         }
-        if (_StoreSC.GetProductById(_dataGIAP.ProductId) == null)
+        if (_StoreSC.GetProductById(_dataIAP.ProductId) == null)
         {
             UIManager.Announce("This pack is unavailable.");
             return;
         }
-        _StoreSC.PurchaseProduct(_dataGIAP.ProductId);
+        _StoreSC.PurchaseProduct(_dataIAP.ProductId);
     }
 
     private void _OnStoreConnected()
     {
         List<ProductDefinition> dataPDs = new();
-        foreach (GoogleIAP aGIAP in Database.DB.DataGIAPs) dataPDs.Add(new(aGIAP.ProductId, ProductType.Consumable));
+        foreach (InAppPurchase aIAP in Database.DB.DataIAPs) dataPDs.Add(new(aIAP.ProductId, ProductType.Consumable));
         _StoreSC.FetchProducts(dataPDs);
     }
     private void _OnStoreDisconnected(StoreConnectionFailureDescription _infoSCFD)
@@ -74,10 +83,9 @@ public class IapPurchaser
         _StoreSC.FetchPurchases();
     }
     private void _OnProductsFetchFailed(ProductFetchFailed _infoPFF)
-    {
+    {   // also called after _OnProductsFetched when only some products are missing, so do not change _IsReady here
         _IsConnecting = false;
-        _IsReady = false;
-        Debug.LogError("|   ) )=3 IAP products fetch failed | " + _infoPFF.FailureReason);
+        Debug.LogError("|   ) )=3 IAP products fetch failed | " + _infoPFF.FailureReason + " | " + string.Join(", ", _infoPFF.FailedFetchProducts.Select(x => x.id)));
     }
     private void _OnPurchasesFetched(Orders _dataOs) { }
     private void _OnPurchasesFetchFailed(PurchasesFetchFailureDescription _infoPFFD)
@@ -95,16 +103,37 @@ public class IapPurchaser
             UIManager.Announce("Purchase verification failed!");
             return;
         }
-        NetworkManager.INSTANCE.RedeemAppleIap(jwsReceipt, (isSuccess, response) =>
-        {
-            Debug.Log("|   ) )=3 [APPLE_IAP] redeem result | success: " + isSuccess + " | response: " + response);
-            if (isSuccess) _StoreSC.ConfirmPurchase(_dataO);
-            else UIManager.Announce("Purchase verification failed!");
-        });
+        if (!_HandledTransactionIds.Add(_dataO.Info.TransactionID)) return; // store can send the same purchase again
+        _RedeemPOs.Enqueue(_dataO);
+        _RedeemNext();
 #else
         _StoreSC.ConfirmPurchase(_dataO);
 #endif
     }
+#if UNITY_IOS
+    private void _RetryFailedRedeems()
+    {
+        foreach (PendingOrder aPO in _FailedPOs) _RedeemPOs.Enqueue(aPO);
+        _FailedPOs.Clear();
+        _RedeemNext();
+    }
+    private void _RedeemNext()
+    {   // NetworkManager keeps only 1 redeem callback, so never send the next one before the current one is done
+        if (_IsRedeeming || _RedeemPOs.Count <= 0) return;
+        _IsRedeeming = true;
+        PendingOrder currentPO = _RedeemPOs.Dequeue();
+        NetworkManager.INSTANCE.RedeemAppleIap(currentPO.Info.Apple.jwsRepresentation, (isSuccess, response) =>
+        {
+            Debug.Log("|   ) )=3 [APPLE_IAP] redeem result | success: " + isSuccess + " | response: " + response);
+            _IsRedeeming = false;
+            if (isSuccess) _StoreSC.ConfirmPurchase(currentPO);
+            else _FailedPOs.Add(currentPO);
+            if (_RedeemPOs.Count > 0) _RedeemNext();
+            else if (_FailedPOs.Count > 0)
+                UIManager.Announce("You have paid but your credits are not added yet. Please check your internet and open Deposit again.");
+        });
+    }
+#endif
     private void _OnPurchaseConfirmed(Order _dataO)
     {
         if (_dataO is ConfirmedOrder) UIManager.Announce("Purchase successful");

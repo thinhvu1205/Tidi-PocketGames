@@ -8,6 +8,7 @@ public class PopupBanner : BasePopup
 {
     [SerializeField] private PagesSlider m_DataPS;
     [SerializeField] private Transform m_PfBannerTf;
+    private readonly List<Sprite> _BannerSs = new(); // all downloaded banners that are not destroyed yet
     private Coroutine _ShowBannersC;
 
     public void Show(List<BannerInfo> _dataBIs)
@@ -23,12 +24,20 @@ public class PopupBanner : BasePopup
                 int idx = i;
                 _ = Database.DB.DownloadBanners(_dataBIs[idx].ImageUrl, default, (aS) =>
                 {
+                    if (this == null)
+                    {   // popup was closed while downloading
+                        Database.DestroySprite(aS);
+                        return;
+                    }
                     countDownloaded++;
                     _dataBIs[idx].DownloadedS = aS;
+                    if (aS != null) _BannerSs.Add(aS);
                 });
             }
-            WaitForSeconds bannersDownloadingCheckWFS = new(.5f), bannersAutoSwipeDelayWFS = new(3f);
+            WaitForSeconds bannersDownloadingCheckWFS = new(.5f);
             while (countDownloaded < _dataBIs.Count) yield return bannersDownloadingCheckWFS;
+            _dataBIs.RemoveAll(x => x.DownloadedS == null); // skip failed banners
+            if (_dataBIs.Count <= 0) yield break;
 
             List<Transform> bannerDataTfs = new();
             for (int i = 0; i < _dataBIs.Count; i++)
@@ -64,5 +73,12 @@ public class PopupBanner : BasePopup
             yield return m_DataPS.Init(bannerDataTfs, new(true, true, true, true, true, true));
             if (_dataBIs.Count > 1) m_DataPS.RunAuto(3f, m_DataPS.DoClickRight);
         }
+    }
+
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+        foreach (Sprite aS in _BannerSs) Database.DestroySprite(aS);
+        _BannerSs.Clear();
     }
 }
