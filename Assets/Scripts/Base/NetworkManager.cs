@@ -128,6 +128,14 @@ public class NetworkManager : MonoBehaviour
         Debug.Log("|   ) )=3 " + _apiName + " | " + _data);
         switch (_apiName)
         {
+            case DataSender.ATTRIBUTES:
+                {   // gửi cho sv bên mình, k phải sv bên MVP
+                    DataSender.GetSettings();
+                    DataSender.GetProfile();
+                    DataSender.GetBannersInfo();
+                    DataSender.GetLibredeskToken();
+                    break;
+                }
             case DataSender.APPLE_NONCE:
                 {
                     Debug.Log("|   ) )=3 [APPLE_NONCE] response: " + _data);
@@ -156,12 +164,8 @@ public class NetworkManager : MonoBehaviour
                 {
                     Database.DB.PlayToken = JSON.Parse(_data)["token"].Value;
                     Database.DB.LoginType = Database.LOGIN_TYPE.NORMAL;
-                    DataSender.GetSettings();
-                    DataSender.GetProfile();
-                    DataSender.GetBannersInfo();
-                    GtmTracker.SendCompleteRegistration();
                     DataSender.SendLoginAttributes();
-                    DataSender.GetLibredeskToken();
+                    GtmTracker.SendCompleteRegistration(); // gửi cho sv bên MVP, k phải sv bên mình 
                     UIManager.INSTANCE.HideLoading();
                     break;
                 }
@@ -171,7 +175,7 @@ public class NetworkManager : MonoBehaviour
                     DataSender.GetSettings();
                     DataSender.GetProfile();
                     DataSender.GetBannersInfo();
-                    GtmTracker.SendCompleteRegistration();
+                    GtmTracker.SendCompleteRegistration(); // gửi cho sv bên MVP, k phải sv bên mình 
                     UIManager.INSTANCE.HideLoading();
                     break;
                 }
@@ -218,10 +222,10 @@ public class NetworkManager : MonoBehaviour
                     Database.DB.SupportMessenger = supportLinksJO["facebook"].Value;
                     Database.DB.SupportTelegram = supportLinksJO["telegram"].Value;
 
-                    // google IAP
-                    JSONArray googleIapJA = dataJN["iapShopPackages"].AsArray;
+                    // IAP
+                    JSONArray iapJA = dataJN["iapShopPackages"].AsArray;
                     Database.DB.DataIAPs.Clear();
-                    foreach (JSONNode aIAP in googleIapJA)
+                    foreach (JSONNode aIAP in iapJA)
                         Database.DB.DataIAPs.Add(new(aIAP["id"].Value, aIAP["priceCents"].AsLong, aIAP["creditAmount"].AsLong, aIAP["googleProductId"].Value));
                     break;
                 }
@@ -291,7 +295,7 @@ public class NetworkManager : MonoBehaviour
                 {
                     Debug.LogError("|   ) )=3 [APPLE_NONCE] error body: " + bodyError);
                     UIManager.INSTANCE.HideLoading();
-                    UIManager.Announce("Error login with Apple");
+                    UIManager.Announce("Error login/link account with Apple");
                     break;
                 }
             case DataSender.APPLE_IAP_REDEEM:
@@ -356,9 +360,7 @@ public class NetworkManager : MonoBehaviour
         }
         Debug.Log("|   ) )=3 [APPLE_LOGIN] Step 2: Native Apple Sign-In with nonce: " + _nonce);
         AppleAuthLoginArgs loginArgs = new(LoginOptions.IncludeEmail | LoginOptions.IncludeFullName, string.IsNullOrEmpty(_nonce) ? null : _nonce);
-        _AppleAuthManager.LoginWithAppleId(
-            loginArgs,
-            credential =>
+        _AppleAuthManager.LoginWithAppleId(loginArgs, credential =>
             {
                 IAppleIDCredential appleIdCredential = credential as IAppleIDCredential;
                 if (appleIdCredential == null || appleIdCredential.IdentityToken == null || appleIdCredential.IdentityToken.Length <= 0)
@@ -366,12 +368,9 @@ public class NetworkManager : MonoBehaviour
                     Debug.LogError("|   ) )=3 [APPLE_LOGIN] error: IdentityToken is null or empty");
                     return;
                 }
-                string appleToken = Encoding.UTF8.GetString(appleIdCredential.IdentityToken, 0, appleIdCredential.IdentityToken.Length);
-                string fullName = "";
+                string fullName = "", appleToken = Encoding.UTF8.GetString(appleIdCredential.IdentityToken, 0, appleIdCredential.IdentityToken.Length);
                 if (appleIdCredential.FullName != null)
-                {
                     fullName = ((appleIdCredential.FullName.GivenName ?? "") + " " + (appleIdCredential.FullName.FamilyName ?? "")).Trim();
-                }
                 Debug.Log("|   ) )=3 [APPLE_LOGIN] Step 3: Got IdentityToken (len=" + appleToken.Length + ", name=" + fullName + "), sending to server...");
                 if (_IsAppleLoginFlow) DataSender.LoginWithApple(appleToken, fullName);
                 else DataSender.LinkAppleAccount(appleToken);
@@ -383,6 +382,10 @@ public class NetworkManager : MonoBehaviour
             });
     }
 
+    private void Update()
+    {
+        _AppleAuthManager?.Update();
+    }
     private void Awake()
     {
         if (INSTANCE == null) INSTANCE = this;
@@ -393,9 +396,5 @@ public class NetworkManager : MonoBehaviour
         }
         DontDestroyOnLoad(gameObject);
         _TrySendInstall();
-    }
-    private void Update()
-    {
-        if (_AppleAuthManager != null) _AppleAuthManager.Update();
     }
 }

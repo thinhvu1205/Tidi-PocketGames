@@ -7574,7 +7574,7 @@ GameObject:
   - component: {fileID: 1484577278}
   - component: {fileID: 1484577277}
   m_Layer: 5
-  m_Name: Icon Logo Google
+  m_Name: Icon Logo Apple
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

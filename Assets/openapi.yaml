@@ -1962,6 +1962,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/withdraw.v1.SetAsFailedResponse'
+    /api/v1/auth/apple/link/nonce:
+        post:
+            tags:
+                - AuthService
+            operationId: AuthService_CreateAppleLinkNonce
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/auth.v1.CreateAppleLinkNonceRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/auth.v1.CreateAppleLinkNonceResponse'
     /api/v1/auth/apple/login:
         post:
             tags:
@@ -2056,6 +2074,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/auth.v1.GetLaunchUrlResponse'
+    /api/v1/auth/link-apple:
+        post:
+            tags:
+                - AuthService
+            operationId: AuthService_LinkApple
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/auth.v1.LinkAppleRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/auth.v1.LinkAppleResponse'
     /api/v1/auth/link-google:
         post:
             tags:
@@ -3342,6 +3378,14 @@ components:
                 expiresAt:
                     type: string
                     format: date-time
+        auth.v1.CreateAppleLinkNonceRequest:
+            type: object
+            properties: {}
+        auth.v1.CreateAppleLinkNonceResponse:
+            type: object
+            properties:
+                nonce:
+                    type: string
         auth.v1.CreateAppleLoginNonceRequest:
             type: object
             properties: {}
@@ -3369,6 +3413,14 @@ components:
                 expiresAt:
                     type: string
                     format: date-time
+        auth.v1.LinkAppleRequest:
+            type: object
+            properties:
+                token:
+                    type: string
+        auth.v1.LinkAppleResponse:
+            type: object
+            properties: {}
         auth.v1.LinkGoogleRequest:
             type: object
             properties:
@@ -4553,6 +4605,8 @@ components:
                     type: string
                 liveChatInboxId:
                     type: string
+                liveChatJwtSecret:
+                    type: string
         setting.v1.SetLiveChatResponse:
             type: object
             properties: {}
@@ -4817,6 +4871,8 @@ components:
                 liveChatInboxId:
                     type: string
                 liveChatKeyMissing:
+                    type: boolean
+                liveChatSecretSet:
                     type: boolean
         setting.v1.Settings_Cashback:
             type: object

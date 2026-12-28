@@ -84,7 +84,7 @@ public class DataSender
         _SendPOST(APPLE_LOGIN, "", dataJO);
     }
     public static void LinkAppleAccount(string _token)
-    {   // chờ trước, chưa có trên sv
+    {
         UIManager.INSTANCE.ShowLoading();
         _SendPOST(LINK_APPLE_ACCOUNT, "", new() { ["token"] = _token });
     }
