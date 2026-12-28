@@ -167,13 +167,13 @@ PlayerSettings:
   androidMaxAspectRatio: 2.4
   androidMinAspectRatio: 1
   applicationIdentifier:
-    Android: com.rubyclub.pocketgames
+    Android: rubyclub.ph
     Standalone: com.Unity-Technologies.com.unity.template.urp-blank
     iPhone: rubyclub.ph
   buildNumber:
     Standalone: 0
     VisionOS: 0
-    iPhone: 2
+    iPhone: 3
     tvOS: 0
   overrideDefaultApplicationIdentifier: 1
   AndroidBundleVersionCode: 1
