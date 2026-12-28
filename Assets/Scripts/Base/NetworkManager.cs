@@ -2,11 +2,13 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading.Tasks;
 using AppleAuth;
 using AppleAuth.Enums;
 using AppleAuth.Extensions;
 using AppleAuth.Interfaces;
 using AppleAuth.Native;
+using Google;
 using SimpleJSON;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -74,35 +76,35 @@ public class NetworkManager : MonoBehaviour
     }
     public void LogInOrLinkGoogle(bool _isLogin = true)
     {
-        // if (!_IsGoogleSignInInitialized)
-        // {
-        //     GoogleSignIn.Configuration = new()
-        //     {
-        //         WebClientId = "344434163197-ci754vjla6kta2c540qk3lfhsnnti42o.apps.googleusercontent.com", // Web application type
-        //         RequestIdToken = true, // WebClientId MUST be Web application type in Google Console, this does not work with other types
-        //         UseGameSignIn = false,
-        //         ForceTokenRefresh = true
-        //     };
-        //     _IsGoogleSignInInitialized = true;
-        // }
-        // GoogleSignIn.DefaultInstance.SignIn().ContinueWith(aGSIU =>
-        // {
-        //     if (aGSIU.IsFaulted)
-        //     {
-        //         foreach (Exception aE in aGSIU.Exception.InnerExceptions)
-        //         {
-        //             if (aE is GoogleSignIn.SignInException aSIE) Debug.LogError("|   ) )=3 Google Sign-In error: Status: " + aSIE.Status + " | Message: " + aSIE.Message);
-        //             else Debug.LogError("|   ) )=3 Google Sign-In unknown error: " + aE.GetType().Name + " | Message: " + aE.Message);
-        //         }
-        //     }
-        //     else if (aGSIU.IsCanceled) Debug.LogError("|   ) )=3 Google Sign-In was canceled");
-        //     else
-        //     {
-        //         string googleToken = aGSIU.Result.IdToken;
-        //         if (_isLogin) DataSender.LoginWithGoogle(googleToken);
-        //         else DataSender.LinkGoogleAccount(googleToken);
-        //     }
-        // }, TaskScheduler.FromCurrentSynchronizationContext());
+        if (!_IsGoogleSignInInitialized)
+        {
+            GoogleSignIn.Configuration = new()
+            {
+                WebClientId = "344434163197-ci754vjla6kta2c540qk3lfhsnnti42o.apps.googleusercontent.com", // Web application type
+                RequestIdToken = true, // WebClientId MUST be Web application type in Google Console, this does not work with other types
+                UseGameSignIn = false,
+                ForceTokenRefresh = true
+            };
+            _IsGoogleSignInInitialized = true;
+        }
+        GoogleSignIn.DefaultInstance.SignIn().ContinueWith(aGSIU =>
+        {
+            if (aGSIU.IsFaulted)
+            {
+                foreach (Exception aE in aGSIU.Exception.InnerExceptions)
+                {
+                    if (aE is GoogleSignIn.SignInException aSIE) Debug.LogError("|   ) )=3 Google Sign-In error: Status: " + aSIE.Status + " | Message: " + aSIE.Message);
+                    else Debug.LogError("|   ) )=3 Google Sign-In unknown error: " + aE.GetType().Name + " | Message: " + aE.Message);
+                }
+            }
+            else if (aGSIU.IsCanceled) Debug.LogError("|   ) )=3 Google Sign-In was canceled");
+            else
+            {
+                string googleToken = aGSIU.Result.IdToken;
+                if (_isLogin) DataSender.LoginWithGoogle(googleToken);
+                else DataSender.LinkGoogleAccount(googleToken);
+            }
+        }, TaskScheduler.FromCurrentSynchronizationContext());
     }
     public void LogInOrLinkApple(bool _isLogin = true)
     {
