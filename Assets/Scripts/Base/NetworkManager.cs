@@ -130,10 +130,7 @@ public class NetworkManager : MonoBehaviour
         {
             case DataSender.ATTRIBUTES:
                 {   // gửi cho sv bên mình, k phải sv bên MVP
-                    DataSender.GetSettings();
-                    DataSender.GetProfile();
                     DataSender.GetBannersInfo();
-                    DataSender.GetLibredeskToken();
                     break;
                 }
             case DataSender.APPLE_NONCE:
@@ -165,6 +162,9 @@ public class NetworkManager : MonoBehaviour
                     Database.DB.PlayToken = JSON.Parse(_data)["token"].Value;
                     Database.DB.LoginType = Database.LOGIN_TYPE.NORMAL;
                     DataSender.SendLoginAttributes();
+                    DataSender.GetSettings();
+                    DataSender.GetProfile();
+                    DataSender.GetLibredeskToken();
                     GtmTracker.SendCompleteRegistration(); // gửi cho sv bên MVP, k phải sv bên mình 
                     UIManager.INSTANCE.HideLoading();
                     break;
