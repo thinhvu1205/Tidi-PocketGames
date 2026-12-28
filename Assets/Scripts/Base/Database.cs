@@ -33,25 +33,25 @@ public class Database
     public List<VipInfo> VipVIs = new();
     public List<PaymentChannel> DepositPCs = new(), WithdrawPCs = new();
     public List<HistoryWithdrawInfo> WithdrawHWIs = new();
-    public List<GoogleIAP> DataGIAPs = new();
+    public List<InAppPurchase> DataIAPs = new();
     public LOGIN_TYPE LoginType = LOGIN_TYPE.NORMAL;
     public string PlayToken = "", Username, UserId, Currency, SocialTelegram, SocialMessenger, SupportTelegram, SupportMessenger,
         LiveChatUrl, LiveChatInboxId, LiveChatToken = "";
     public double Asset, TotalDeposit, TotalBet, RequiredBet;
     public int VipLevel;
     public bool IsMusic, IsSound, IsOfficial, IsShowShop, IsHaveLiveChat;
-    private readonly SemaphoreSlim _GateSS = new(6, 6);
+    private readonly SemaphoreSlim _GameIconGateSS = new(6, 6), _BannerGateSS = new(6, 6);
 
     public async UniTask DownloadAndCacheGameIcons(GameInfo _aGI, CancellationToken _aCT = default, Action _onCompleteCb = null)
     {
-        await _GateSS.WaitAsync(_aCT); // max 6 in flight
+        await _GameIconGateSS.WaitAsync(_aCT); // max 6 in flight
         try
         {
             using UnityWebRequest aUWR = UnityWebRequestTexture.GetTexture(_aGI.ImageUrl);
             aUWR.downloadHandler = new DownloadHandlerBuffer();
             aUWR.timeout = 30;
             await aUWR.SendWebRequest().WithCancellation(_aCT);
-
+            if (!GamesInfoD.TryGetValue(_aGI.Id, out GameInfo currentGI) || currentGI != _aGI) return; // game list was reloaded while downloading
             if (aUWR.result == UnityWebRequest.Result.Success)
             {
                 byte[] rawBytes = aUWR.downloadHandler.data;
@@ -64,8 +64,41 @@ public class Database
                 else Debug.LogError("|   ) )=3 WebP decode failed | " + _aGI.ImageUrl + " | " + aE);
             }
         }
-        finally { _GateSS.Release(); }
+        finally { _GameIconGateSS.Release(); }
     }
+    public async UniTask DownloadBanners(string _bannerImageUrl, CancellationToken _aCT = default, Action<Sprite> _onCompleteCb = null)
+    {
+        await _BannerGateSS.WaitAsync(_aCT);
+        try
+        {
+            using UnityWebRequest aUWR = UnityWebRequestTexture.GetTexture(_bannerImageUrl);
+            aUWR.downloadHandler = new DownloadHandlerBuffer();
+            aUWR.timeout = 30;
+            await aUWR.SendWebRequest().WithCancellation(_aCT);
+            if (aUWR.result == UnityWebRequest.Result.Success)
+            {
+                byte[] rawBytes = aUWR.downloadHandler.data;
+                Texture2D resultT2D = WebP.Texture2DExt.CreateTexture2DFromWebP(rawBytes, lMipmaps: false, lLinear: false, out WebP.Error aE);
+                if (aE == WebP.Error.Success)
+                    _onCompleteCb?.Invoke(Sprite.Create(resultT2D, new Rect(0, 0, resultT2D.width, resultT2D.height), new Vector2(0.5f, 0.5f), 100f));
+                else Debug.LogError("|   ) )=3 WebP decode failed | " + _bannerImageUrl + " | " + aE);
+            }
+        }
+        catch (Exception aE) { Debug.LogError("|   ) )=3 banner download failed | " + _bannerImageUrl + " | " + aE.Message); }
+        finally { _BannerGateSS.Release(); }
+    }
+    public void ClearGames()
+    {
+        foreach (GameInfo aGI in GamesInfoD.Values) DestroySprite(aGI.IconS);
+        GamesInfoD.Clear();
+    }
+    public static void DestroySprite(Sprite _aS)
+    {   // destroying a sprite does not destroy its texture, both are needed
+        if (_aS == null) return;
+        UnityEngine.Object.Destroy(_aS.texture);
+        UnityEngine.Object.Destroy(_aS);
+    }
+    public bool IsLoggedIn() => !string.IsNullOrEmpty(PlayToken);
     public static string FormatTime(double _seconds)
     {
         int t = Mathf.FloorToInt((float)_seconds);
@@ -146,9 +179,15 @@ public class DepositAccount
 {
     public string AccountName, AccountNumber;
 }
-public class GoogleIAP
+public class InAppPurchase
 {
     public string ID, ProductId;
     public long Price, Amount;
-    public GoogleIAP(string _id, long _price, long _amount, string _productId) { ID = _id; Price = _price; Amount = _amount; ProductId = _productId; }
+    public InAppPurchase(string _id, long _price, long _amount, string _productId) { ID = _id; Price = _price; Amount = _amount; ProductId = _productId; }
+}
+public class BannerInfo
+{
+    public Sprite DownloadedS;
+    public string ImageUrl, TargetDestination, TargetUrl;
+    public int TargetGameId;
 }

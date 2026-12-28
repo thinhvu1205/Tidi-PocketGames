@@ -4,7 +4,7 @@ using UnityEngine;
 public class PopupUpgradeAccount : BasePopup
 {
     [SerializeField]
-    private GameObject m_ReEnterPassword, m_ButtonConfirm, m_ButtonGGLinking, m_ButtonSupport247;
+    private GameObject m_ButtonConfirm, m_ButtonGGLinking, m_AppleLinking, m_ButtonSupport247;
     [SerializeField] private TMP_InputField m_UsernameTMPIF, m_PasswordTMPIF, m_ReEnterPasswordTMPIF;
 
     #region Button
@@ -38,6 +38,11 @@ public class PopupUpgradeAccount : BasePopup
         NetworkManager.INSTANCE.LogInOrLinkGoogle(false);
         UIManager.DoClickBase(m_ButtonGGLinking.transform);
     }
+    public void DoClickAppleLinking()
+    {
+        NetworkManager.INSTANCE.LogInOrLinkApple(false);
+        UIManager.DoClickBase(m_AppleLinking.transform);
+    }
     public void DoClickSupport247()
     {
         UIManager.INSTANCE.OpenPopupSupport();
@@ -58,6 +63,7 @@ public class PopupUpgradeAccount : BasePopup
                     break;
                 }
             case DataSender.LINK_GOOGLE_ACCOUNT:
+            case DataSender.LINK_APPLE_ACCOUNT:
                 {
                     UIManager.Announce("Account linked successfully");
                     Destroy(gameObject);
