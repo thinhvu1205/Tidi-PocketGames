@@ -157,11 +157,10 @@ public class NetworkManager : MonoBehaviour
             case DataSender.REGISTER:
             case DataSender.QUICK_PLAY:
             case DataSender.GOOGLE_LOGIN:
-            case DataSender.LINK_GOOGLE_ACCOUNT:
             case DataSender.APPLE_LOGIN:
-            case DataSender.LINK_APPLE_ACCOUNT:
                 {
-                    Database.DB.PlayToken = JSON.Parse(_data)["token"].Value;
+                    string newToken = JSON.Parse(_data)["token"].Value;
+                    if (!string.IsNullOrEmpty(newToken)) Database.DB.PlayToken = newToken;
                     Database.DB.LoginType = Database.LOGIN_TYPE.NORMAL;
                     DataSender.SendLoginAttributes();
                     DataSender.GetSettings();
@@ -171,9 +170,11 @@ public class NetworkManager : MonoBehaviour
                     UIManager.INSTANCE.HideLoading();
                     break;
                 }
+            case DataSender.LINK_GOOGLE_ACCOUNT:
+            case DataSender.LINK_APPLE_ACCOUNT:
             case DataSender.REGISTER_QUICK_PLAY:
                 {
-                    UIManager.Announce("Register successfully");
+                    UIManager.Announce("Link successfully");
                     DataSender.GetSettings();
                     DataSender.GetProfile();
                     DataSender.GetBannersInfo();

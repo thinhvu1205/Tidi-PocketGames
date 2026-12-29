@@ -59,6 +59,7 @@ public class PopupUpgradeAccount : BasePopup
                 {
                     PlayerPrefs.SetString(Database.USERNAME, m_UsernameTMPIF.text);
                     PlayerPrefs.SetString(Database.PASSWORD, m_PasswordTMPIF.text);
+                    UIManager.Announce("Account linked successfully");
                     Destroy(gameObject);
                     break;
                 }
