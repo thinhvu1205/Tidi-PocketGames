@@ -11,15 +11,16 @@ public class DataSender
         LOGIN = "api/v1/auth/login", SETTINGS = "api/v1/settings", PROFILE = "api/v1/user/me", LIST_GAME = "api/v1/games", LAUNCH_GAME = "api/v1/auth/launch",
         LIST_MAIL = "api/v1/mail/my", READ_MAIL = "api/v1/mail/read", CLAIM_MAIL = "api/v1/mail/claim", DELETE_MAIL = "api/v1/mail/delete",
         GOOGLE_LOGIN = "api/v1/auth/google/login", LINK_GOOGLE_ACCOUNT = "api/v1/auth/link-google", BANNERS = "/api/v1/banners",
-        APPLE_NONCE = "api/v1/auth/apple/nonce", APPLE_LOGIN = "api/v1/auth/apple/login", LINK_APPLE_ACCOUNT = "api/v1/auth/link-apple",
-        APPLE_IAP_REDEEM = "api/v1/iap/apple/redeem", CLAIM_DEPOSIT = "api/v1/deposit/claim",
+        APPLE_NONCE_FOR_LOGIN = "api/v1/auth/apple/nonce", APPLE_NONCE_FOR_LINKING = "api/v1/auth/apple/link/nonce", APPLE_LOGIN = "api/v1/auth/apple/login",
+        LINK_APPLE_ACCOUNT = "api/v1/auth/link-apple", APPLE_IAP_REDEEM = "api/v1/iap/apple/redeem", CLAIM_DEPOSIT = "api/v1/deposit/claim",
         WITHDRAW_HISTORY = "api/v1/withdraw/mine", WITHDRAW = "api/v1/withdraw", ATTRIBUTES = "api/v1/tracking/attributes", INSTALL = "/api/v1/tracking/install",
         TRACKING_EVENT = "/api/v1/tracking/events", LIVE_CHAT_SETTINGS = "/api/v1/settings/live-chat", LIBREDESK_TOKEN = "/api/v1/user/me/libredesk-token";
     #endregion
 
     public static void QuickPlay()
     {
-        UIManager.INSTANCE.ShowLoading(); _SendPOST(QUICK_PLAY, "", new()
+        UIManager.INSTANCE.ShowLoading();
+        _SendPOST(QUICK_PLAY, "", new()
         {
             ["id"] = SystemInfo.deviceUniqueIdentifier,
             ["publisherCode"] = Database.PUBLISHER
@@ -67,10 +68,15 @@ public class DataSender
         UIManager.INSTANCE.ShowLoading();
         _SendPOST(LINK_GOOGLE_ACCOUNT, "", new() { ["token"] = _token });
     }
-    public static void GetAppleNonce()
+    public static void GetLoginAppleNonce()
     {
         UIManager.INSTANCE.ShowLoading();
-        _SendPOST(APPLE_NONCE, "", new());
+        _SendPOST(APPLE_NONCE_FOR_LOGIN, "", new());
+    }
+    public static void GetLinkingAppleNonce()
+    {
+        UIManager.INSTANCE.ShowLoading();
+        _SendPOST(APPLE_NONCE_FOR_LINKING, "", new());
     }
     public static void LoginWithApple(string _token, string _name = "")
     {

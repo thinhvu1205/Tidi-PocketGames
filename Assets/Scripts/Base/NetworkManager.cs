@@ -114,7 +114,8 @@ public class NetworkManager : MonoBehaviour
         }
         _IsAppleLoginFlow = _isLogin;
         Debug.Log("|   ) )=3 [APPLE_LOGIN] Step 1: Requesting nonce from server...");
-        DataSender.GetAppleNonce();
+        if (_IsAppleLoginFlow) DataSender.GetLoginAppleNonce();
+        else DataSender.GetLinkingAppleNonce();
     }
     public void RedeemAppleIap(string _receipt, Action<bool, string> _onResult)
     {
@@ -133,7 +134,8 @@ public class NetworkManager : MonoBehaviour
                     DataSender.GetBannersInfo();
                     break;
                 }
-            case DataSender.APPLE_NONCE:
+            case DataSender.APPLE_NONCE_FOR_LOGIN:
+            case DataSender.APPLE_NONCE_FOR_LINKING:
                 {
                     Debug.Log("|   ) )=3 [APPLE_NONCE] response: " + _data);
                     UIManager.INSTANCE.HideLoading();
@@ -291,11 +293,18 @@ public class NetworkManager : MonoBehaviour
         Debug.LogError("|   ) )=3 " + _apiName + " | result: " + _aUWR.result + " | code: " + _aUWR.responseCode + " | error: " + _aUWR.error + " | details: " + bodyError);
         switch (_apiName)
         {
-            case DataSender.APPLE_NONCE:
+            case DataSender.APPLE_NONCE_FOR_LOGIN:
                 {
                     Debug.LogError("|   ) )=3 [APPLE_NONCE] error body: " + bodyError);
                     UIManager.INSTANCE.HideLoading();
-                    UIManager.Announce("Error login/link account with Apple");
+                    UIManager.Announce("Error login account with Apple");
+                    break;
+                }
+            case DataSender.APPLE_NONCE_FOR_LINKING:
+                {
+                    Debug.LogError("|   ) )=3 [APPLE_NONCE] error body: " + bodyError);
+                    UIManager.INSTANCE.HideLoading();
+                    UIManager.Announce("Error link account with Apple");
                     break;
                 }
             case DataSender.APPLE_IAP_REDEEM:
